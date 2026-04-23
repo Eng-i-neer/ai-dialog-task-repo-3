@@ -666,14 +666,18 @@
                 let relationsHtml = '';
                 if (node.related_to && node.related_to.length > 0) {
                     const relationLinks = node.related_to.map(r => 
-                        `<a href="#" class="related-link" data-id="${r.id}">${r.title}</a>`
+                        `<a href="/nodes/${r.id}" class="related-link">${r.title}</a>`
                     ).join(', ');
                     relationsHtml = `<div class="relations">关联：${relationLinks}</div>`;
                 }
                 
                 card.innerHTML = `
                     <div class="node-header">
-                        <h3 class="node-title">${escapeHtml(node.title)}</h3>
+                        <h3 class="node-title">
+                            <a href="/nodes/${node.id}" style="color: inherit; text-decoration: none;">
+                                ${escapeHtml(node.title)}
+                            </a>
+                        </h3>
                         <span class="node-type-badge">${node.node_type === 'note' ? '笔记' : '任务'}</span>
                     </div>
                     ${node.content ? `<div class="node-content">${escapeHtml(node.content)}</div>` : ''}
@@ -687,7 +691,7 @@
                         ${relationsHtml}
                     </div>
                     <div class="node-actions">
-                        <button class="btn btn-secondary btn-sm edit-btn" data-id="${node.id}">编辑</button>
+                        <button class="btn btn-secondary btn-sm edit-btn" data-id="${node.id}">设置</button>
                         ${node.node_type === 'task' ? 
                             `<button class="btn btn-secondary btn-sm toggle-btn" data-id="${node.id}">
                                 ${node.is_completed ? '标记未完成' : '标记完成'}
@@ -709,13 +713,6 @@
             
             document.querySelectorAll('.delete-btn').forEach(btn => {
                 btn.addEventListener('click', () => deleteNode(parseInt(btn.dataset.id)));
-            });
-            
-            document.querySelectorAll('.related-link').forEach(link => {
-                link.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    editNode(parseInt(link.dataset.id));
-                });
             });
         }
         

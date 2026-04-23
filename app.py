@@ -257,6 +257,36 @@ def toggle_task(node_id):
     
     return jsonify({'is_completed': node.is_completed})
 
+@app.route('/nodes/<int:node_id>')
+def node_detail(node_id):
+    node = Node.query.get_or_404(node_id)
+    
+    all_tags = Tag.query.all()
+    all_nodes = Node.query.filter(Node.id != node_id).all()
+    
+    node_data = {
+        'id': node.id,
+        'title': node.title,
+        'content': node.content,
+        'node_type': node.node_type,
+        'created_at': node.created_at.isoformat(),
+        'updated_at': node.updated_at.isoformat(),
+        'is_completed': node.is_completed,
+        'due_date': node.due_date.isoformat() if node.due_date else None,
+        'tags': [{'id': t.id, 'name': t.name, 'color': t.color} for t in node.tags],
+        'related_to': [{'id': r.id, 'title': r.title} for r in node.related_to]
+    }
+    
+    tags_json = [{'id': t.id, 'name': t.name, 'color': t.color} for t in all_tags]
+    nodes_json = [{'id': n.id, 'title': n.title} for n in all_nodes]
+    
+    return render_template(
+        'node_detail.html',
+        node=node_data,
+        all_tags=tags_json,
+        all_nodes=nodes_json
+    )
+
 if __name__ == '__main__':
     init_db()
     app.run(debug=False, port=5000)
