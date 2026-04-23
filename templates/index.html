@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>节点管理系统</title>
+    <title>节点管理</title>
     <style>
         * {
             margin: 0;
@@ -13,7 +13,7 @@
         
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background-color: #f8f9fa;
+            background-color: #f5f5f7;
             color: #333;
             line-height: 1.6;
         }
@@ -21,40 +21,43 @@
         .container {
             max-width: 1200px;
             margin: 0 auto;
-            padding: 20px;
+            padding: 24px;
         }
         
         header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 30px 0;
-            margin-bottom: 30px;
-            border-radius: 10px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            color: #333;
+            padding: 32px 0;
+            margin-bottom: 32px;
+            border-radius: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
         }
         
         header h1 {
-            font-size: 2.5rem;
-            margin-bottom: 10px;
+            font-size: 2rem;
+            margin-bottom: 8px;
             text-align: center;
+            font-weight: 600;
         }
         
         header p {
             text-align: center;
-            opacity: 0.9;
+            opacity: 0.7;
+            font-size: 14px;
         }
         
         .controls {
             display: flex;
-            gap: 15px;
-            margin-bottom: 20px;
+            gap: 12px;
+            margin-bottom: 32px;
             flex-wrap: wrap;
             align-items: center;
         }
         
         .btn {
-            padding: 10px 20px;
+            padding: 12px 20px;
             border: none;
-            border-radius: 5px;
+            border-radius: 12px;
             cursor: pointer;
             font-size: 14px;
             font-weight: 500;
@@ -62,36 +65,37 @@
         }
         
         .btn-primary {
-            background: #667eea;
+            background: #007aff;
             color: white;
         }
         
         .btn-primary:hover {
-            background: #5a6fd6;
+            background: #0066cc;
             transform: translateY(-1px);
         }
         
         .btn-secondary {
-            background: #e9ecef;
+            background: #f0f0f0;
             color: #495057;
         }
         
         .btn-secondary:hover {
-            background: #dde2e6;
+            background: #e0e0e0;
         }
         
         .btn-danger {
-            background: #dc3545;
+            background: #ff3b30;
             color: white;
         }
         
         .btn-danger:hover {
-            background: #c82333;
+            background: #cc322b;
         }
         
         .btn-sm {
-            padding: 5px 10px;
+            padding: 6px 12px;
             font-size: 12px;
+            border-radius: 8px;
         }
         
         .search-box {
@@ -101,23 +105,25 @@
         
         .search-box input {
             width: 100%;
-            padding: 10px 15px;
-            border: 2px solid #e9ecef;
-            border-radius: 5px;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
             font-size: 14px;
-            transition: border-color 0.3s;
+            transition: all 0.3s ease;
+            background: white;
         }
         
         .search-box input:focus {
             outline: none;
-            border-color: #667eea;
+            border-color: #007aff;
+            box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.1);
         }
         
         .filters {
             display: flex;
-            gap: 10px;
+            gap: 12px;
             align-items: center;
-            margin-bottom: 20px;
+            margin-bottom: 32px;
             flex-wrap: wrap;
         }
         
@@ -130,67 +136,93 @@
         .filter-group label {
             font-weight: 500;
             font-size: 14px;
+            color: #666;
         }
         
         select {
             padding: 8px 12px;
-            border: 2px solid #e9ecef;
-            border-radius: 5px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
             font-size: 14px;
             background: white;
             cursor: pointer;
+            transition: all 0.3s ease;
         }
         
         select:focus {
             outline: none;
-            border-color: #667eea;
+            border-color: #007aff;
+            box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.1);
         }
         
         .nodes-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 20px;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 24px;
         }
         
         .node-card {
             background: white;
-            border-radius: 10px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border-radius: 20px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
             padding: 20px;
             transition: all 0.3s ease;
             position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            min-height: 180px;
+            cursor: pointer;
         }
         
         .node-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            transform: translateY(-4px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
         }
         
         .node-card.note {
-            border-left: 4px solid #667eea;
+            background: linear-gradient(135deg, #f0f7ff 0%, #e6f0ff 100%);
         }
         
         .node-card.task {
-            border-left: 4px solid #28a745;
+            background: linear-gradient(135deg, #f0fff4 0%, #e6ffe6 100%);
         }
         
         .node-card.task.completed {
             opacity: 0.7;
         }
         
-        .node-header {
+        .node-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
             display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            margin-bottom: 10px;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+            font-size: 24px;
+        }
+        
+        .node-card.note .node-icon {
+            background: #e0e7ff;
+            color: #007aff;
+        }
+        
+        .node-card.task .node-icon {
+            background: #d4edda;
+            color: #34c759;
         }
         
         .node-title {
-            font-size: 18px;
+            font-size: 16px;
             font-weight: 600;
             color: #333;
+            margin-bottom: 8px;
             flex: 1;
-            margin-right: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
         
         .node-card.task.completed .node-title {
@@ -200,74 +232,62 @@
         
         .node-type-badge {
             font-size: 10px;
-            padding: 3px 8px;
+            padding: 4px 10px;
             border-radius: 12px;
             text-transform: uppercase;
             font-weight: 600;
             letter-spacing: 0.5px;
+            margin-bottom: 8px;
         }
         
         .note .node-type-badge {
             background: #e0e7ff;
-            color: #4c51bf;
+            color: #007aff;
         }
         
         .task .node-type-badge {
             background: #d4edda;
-            color: #155724;
-        }
-        
-        .node-content {
-            color: #666;
-            font-size: 14px;
-            margin-bottom: 15px;
-            line-height: 1.5;
-        }
-        
-        .node-meta {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
+            color: #34c759;
         }
         
         .tag-list {
             display: flex;
             flex-wrap: wrap;
-            gap: 5px;
+            gap: 4px;
+            justify-content: center;
+            margin-bottom: 8px;
         }
         
         .tag {
-            font-size: 12px;
-            padding: 3px 8px;
-            border-radius: 12px;
-            color: white;
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            color: #666;
+            background: #f0f0f0;
             font-weight: 500;
         }
         
         .task-info {
-            display: flex;
-            gap: 15px;
-            font-size: 13px;
+            font-size: 11px;
             color: #666;
-        }
-        
-        .task-info .due-date {
-            display: flex;
-            align-items: center;
-            gap: 5px;
+            margin-bottom: 8px;
         }
         
         .task-info .due-date.overdue {
-            color: #dc3545;
+            color: #ff3b30;
             font-weight: 500;
         }
         
         .node-actions {
             display: flex;
-            gap: 5px;
-            margin-top: 15px;
-            padding-top: 15px;
-            border-top: 1px solid #f0f0f0;
+            gap: 6px;
+            margin-top: 8px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .node-card:hover .node-actions {
+            opacity: 1;
         }
         
         .modal {
@@ -289,7 +309,7 @@
         
         .modal-content {
             background: white;
-            border-radius: 10px;
+            border-radius: 20px;
             padding: 30px;
             width: 90%;
             max-width: 500px;
@@ -306,14 +326,14 @@
         }
         
         .modal-header h2 {
-            font-size: 24px;
+            font-size: 20px;
             color: #333;
         }
         
         .close-btn {
             background: none;
             border: none;
-            font-size: 28px;
+            font-size: 24px;
             color: #666;
             cursor: pointer;
             line-height: 1;
@@ -335,17 +355,18 @@
         .form-group select {
             width: 100%;
             padding: 10px 12px;
-            border: 2px solid #e9ecef;
-            border-radius: 5px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
             font-size: 14px;
-            transition: border-color 0.3s;
+            transition: all 0.3s ease;
         }
         
         .form-group input:focus,
         .form-group textarea:focus,
         .form-group select:focus {
             outline: none;
-            border-color: #667eea;
+            border-color: #007aff;
+            box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.1);
         }
         
         .form-group textarea {
@@ -357,7 +378,7 @@
         .checkbox-group {
             display: flex;
             flex-wrap: wrap;
-            gap: 10px;
+            gap: 8px;
         }
         
         .checkbox-item {
@@ -366,7 +387,7 @@
             gap: 5px;
             padding: 5px 10px;
             background: #f8f9fa;
-            border-radius: 5px;
+            border-radius: 8px;
             cursor: pointer;
         }
         
@@ -378,7 +399,7 @@
             display: none;
             padding: 15px;
             background: #f8f9fa;
-            border-radius: 5px;
+            border-radius: 8px;
             margin-bottom: 20px;
         }
         
@@ -388,39 +409,24 @@
         
         .empty-state {
             text-align: center;
-            padding: 60px 20px;
+            padding: 80px 20px;
             color: #6c757d;
         }
         
         .empty-state h3 {
-            font-size: 24px;
+            font-size: 20px;
             margin-bottom: 10px;
         }
         
         .empty-state p {
-            font-size: 16px;
-        }
-        
-        .relations {
-            font-size: 12px;
-            color: #666;
-            margin-top: 8px;
-        }
-        
-        .relations a {
-            color: #667eea;
-            text-decoration: none;
-        }
-        
-        .relations a:hover {
-            text-decoration: underline;
+            font-size: 14px;
         }
     </style>
 </head>
 <body>
     <div class="container">
         <header>
-            <h1>节点管理系统</h1>
+            <h1>节点管理</h1>
             <p>统一管理你的笔记、任务、链接</p>
         </header>
         
@@ -648,7 +654,7 @@
                     if (node.due_date) {
                         const dueDate = new Date(node.due_date);
                         const now = new Date();
-                        dueDateText = dueDate.toLocaleString('zh-CN');
+                        dueDateText = dueDate.toLocaleDateString('zh-CN');
                         
                         if (dueDate < now && !node.is_completed) {
                             dueDateClass = 'overdue';
@@ -657,39 +663,24 @@
                     
                     taskInfo = `
                         <div class="task-info">
-                            <span>状态：${node.is_completed ? '已完成 ✓' : '进行中'}</span>
-                            <span class="due-date ${dueDateClass}">截止：${dueDateText}</span>
+                            ${node.is_completed ? '已完成' : '进行中'}
+                            ${node.due_date ? `<br><span class="due-date ${dueDateClass}">${dueDateText}</span>` : ''}
                         </div>
                     `;
                 }
                 
-                let relationsHtml = '';
-                if (node.related_to && node.related_to.length > 0) {
-                    const relationLinks = node.related_to.map(r => 
-                        `<a href="/nodes/${r.id}" class="related-link">${r.title}</a>`
-                    ).join(', ');
-                    relationsHtml = `<div class="relations">关联：${relationLinks}</div>`;
-                }
-                
                 card.innerHTML = `
-                    <div class="node-header">
-                        <h3 class="node-title">
-                            <a href="/nodes/${node.id}" style="color: inherit; text-decoration: none;">
-                                ${escapeHtml(node.title)}
-                            </a>
-                        </h3>
-                        <span class="node-type-badge">${node.node_type === 'note' ? '笔记' : '任务'}</span>
+                    <div class="node-icon">
+                        ${node.node_type === 'note' ? '📝' : '✅'}
                     </div>
-                    ${node.content ? `<div class="node-content">${escapeHtml(node.content)}</div>` : ''}
-                    <div class="node-meta">
-                        <div class="tag-list">
-                            ${node.tags.map(tag => 
-                                `<span class="tag" style="background: ${tag.color}">${escapeHtml(tag.name)}</span>`
-                            ).join('')}
-                        </div>
-                        ${taskInfo}
-                        ${relationsHtml}
+                    <h3 class="node-title">${escapeHtml(node.title)}</h3>
+                    <span class="node-type-badge">${node.node_type === 'note' ? '笔记' : '任务'}</span>
+                    <div class="tag-list">
+                        ${node.tags.map(tag => 
+                            `<span class="tag">${escapeHtml(tag.name)}</span>`
+                        ).join('')}
                     </div>
+                    ${taskInfo}
                     <div class="node-actions">
                         <button class="btn btn-secondary btn-sm edit-btn" data-id="${node.id}">设置</button>
                         ${node.node_type === 'task' ? 
@@ -700,19 +691,36 @@
                     </div>
                 `;
                 
+                // 添加点击卡片进入详情页的事件
+                card.addEventListener('click', (e) => {
+                    // 排除按钮点击
+                    if (!e.target.closest('.node-actions')) {
+                        window.location.href = `/nodes/${node.id}`;
+                    }
+                });
+                
                 container.appendChild(card);
             });
             
             document.querySelectorAll('.edit-btn').forEach(btn => {
-                btn.addEventListener('click', () => editNode(parseInt(btn.dataset.id)));
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    editNode(parseInt(btn.dataset.id));
+                });
             });
             
             document.querySelectorAll('.toggle-btn').forEach(btn => {
-                btn.addEventListener('click', () => toggleTask(parseInt(btn.dataset.id)));
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    toggleTask(parseInt(btn.dataset.id));
+                });
             });
             
             document.querySelectorAll('.delete-btn').forEach(btn => {
-                btn.addEventListener('click', () => deleteNode(parseInt(btn.dataset.id)));
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    deleteNode(parseInt(btn.dataset.id));
+                });
             });
         }
         
