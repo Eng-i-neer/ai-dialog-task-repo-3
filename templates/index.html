@@ -801,52 +801,44 @@
                     </div>
                 `;
                 
+                // 为卡片添加点击事件
+                card.addEventListener('click', (e) => {
+                    // 检查是否点击了按钮
+                    if (e.target.closest('.node-actions')) {
+                        return;
+                    }
+                    
+                    // 点击卡片其他区域，跳转到详情页
+                    window.location.href = `/nodes/${node.id}`;
+                });
+                
+                // 为按钮添加点击事件
+                const editBtn = card.querySelector('.edit-btn');
+                if (editBtn) {
+                    editBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        editNode(node.id);
+                    });
+                }
+                
+                const toggleBtn = card.querySelector('.toggle-btn');
+                if (toggleBtn) {
+                    toggleBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        toggleTask(node.id);
+                    });
+                }
+                
+                const deleteBtn = card.querySelector('.delete-btn');
+                if (deleteBtn) {
+                    deleteBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        deleteNode(node.id);
+                    });
+                }
+                
                 container.appendChild(card);
             });
-        }
-        
-        // 事件委托：处理卡片点击和按钮点击
-        function setupEventDelegation() {
-            const container = document.getElementById('nodesContainer');
-            
-            // 移除旧的事件监听器（如果有）
-            container.removeEventListener('click', handleContainerClick);
-            
-            // 添加新的事件监听器
-            container.addEventListener('click', handleContainerClick);
-        }
-        
-        function handleContainerClick(e) {
-            const card = e.target.closest('.node-card');
-            if (!card) return;
-            
-            const nodeId = parseInt(card.dataset.nodeId);
-            
-            // 检查是否点击了按钮
-            const editBtn = e.target.closest('.edit-btn');
-            const toggleBtn = e.target.closest('.toggle-btn');
-            const deleteBtn = e.target.closest('.delete-btn');
-            
-            if (editBtn) {
-                e.stopPropagation();
-                editNode(nodeId);
-                return;
-            }
-            
-            if (toggleBtn) {
-                e.stopPropagation();
-                toggleTask(nodeId);
-                return;
-            }
-            
-            if (deleteBtn) {
-                e.stopPropagation();
-                deleteNode(nodeId);
-                return;
-            }
-            
-            // 点击卡片其他区域，跳转到详情页
-            window.location.href = `/nodes/${nodeId}`;
         }
         
         function escapeHtml(text) {
@@ -968,7 +960,6 @@
         document.addEventListener('DOMContentLoaded', () => {
             fetchTags();
             fetchNodes();
-            setupEventDelegation();
             
             document.getElementById('addNodeBtn').addEventListener('click', () => openModal());
             document.getElementById('closeModal').addEventListener('click', closeModal);
