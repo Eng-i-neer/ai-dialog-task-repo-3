@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>节点管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 0;
+            margin-bottom: 30px;
+            border-radius: 10px;
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        
+        header p {
+            text-align: center;
+            opacity: 0.9;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5a6fd6;
+            transform: translateY(-1px);
+        }
+        
+        .btn-secondary {
+            background: #e9ecef;
+            color: #495057;
+        }
+        
+        .btn-secondary:hover {
+            background: #dde2e6;
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+        
+        .search-box {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 10px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .search-box input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .filters {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .filter-group label {
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        select {
+            padding: 8px 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 5px;
+            font-size: 14px;
+            background: white;
+            cursor: pointer;
+        }
+        
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .nodes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .node-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            padding: 20px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .node-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .node-card.note {
+            border-left: 4px solid #667eea;
+        }
+        
+        .node-card.task {
+            border-left: 4px solid #28a745;
+        }
+        
+        .node-card.task.completed {
+            opacity: 0.7;
+        }
+        
+        .node-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+        
+        .node-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            flex: 1;
+            margin-right: 10px;
+        }
+        
+        .node-card.task.completed .node-title {
+            text-decoration: line-through;
+            color: #6c757d;
+        }
+        
+        .node-type-badge {
+            font-size: 10px;
+            padding: 3px 8px;
+            border-radius: 12px;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        
+        .note .node-type-badge {
+            background: #e0e7ff;
+            color: #4c51bf;
+        }
+        
+        .task .node-type-badge {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .node-content {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        
+        .node-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .tag-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+        
+        .tag {
+            font-size: 12px;
+            padding: 3px 8px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 500;
+        }
+        
+        .task-info {
+            display: flex;
+            gap: 15px;
+            font-size: 13px;
+            color: #666;
+        }
+        
+        .task-info .due-date {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .task-info .due-date.overdue {
+            color: #dc3545;
+            font-weight: 500;
+        }
+        
+        .node-actions {
+            display: flex;
+            gap: 5px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #f0f0f0;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal.show {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-header h2 {
+            font-size: 24px;
+            color: #333;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 28px;
+            color: #666;
+            cursor: pointer;
+            line-height: 1;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+            font-family: inherit;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .checkbox-item input {
+            width: auto;
+        }
+        
+        .task-fields {
+            display: none;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .task-fields.show {
+            display: block;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+        
+        .empty-state h3 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        
+        .empty-state p {
+            font-size: 16px;
+        }
+        
+        .relations {
+            font-size: 12px;
+            color: #666;
+            margin-top: 8px;
+        }
+        
+        .relations a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        
+        .relations a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>节点管理系统</h1>
+            <p>统一管理你的笔记、任务、链接</p>
+        </header>
+        
+        <div class="controls">
+            <button class="btn btn-primary" id="addNodeBtn">+ 新建节点</button>
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="搜索标题或内容...">
+            </div>
+        </div>
+        
+        <div class="filters">
+            <div class="filter-group">
+                <label>类型：</label>
+                <select id="typeFilter">
+                    <option value="">全部</option>
+                    <option value="note">笔记</option>
+                    <option value="task">任务</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>标签：</label>
+                <select id="tagFilter">
+                    <option value="">全部标签</option>
+                </select>
+            </div>
+        </div>
+        
+        <div id="nodesContainer" class="nodes-grid">
+            <div class="empty-state">
+                <h3>还没有节点</h3>
+                <p>点击"新建节点"开始创建吧！</p>
+            </div>
+        </div>
+    </div>
+    
+    <div id="nodeModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">新建节点</h2>
+                <button class="close-btn" id="closeModal">&times;</button>
+            </div>
+            
+            <form id="nodeForm">
+                <div class="form-group">
+                    <label for="nodeType">类型</label>
+                    <select id="nodeType">
+                        <option value="note">笔记</option>
+                        <option value="task">任务</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="nodeTitle">标题 *</label>
+                    <input type="text" id="nodeTitle" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="nodeContent">内容</label>
+                    <textarea id="nodeContent"></textarea>
+                </div>
+                
+                <div id="taskFields" class="task-fields">
+                    <div class="form-group">
+                        <label for="isCompleted">
+                            <input type="checkbox" id="isCompleted"> 已完成
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label for="dueDate">截止日期</label>
+                        <input type="datetime-local" id="dueDate">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>标签</label>
+                    <div id="tagCheckboxes" class="checkbox-group">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>关联节点</label>
+                    <div id="relationCheckboxes" class="checkbox-group">
+                    </div>
+                </div>
+                
+                <div style="display: flex; gap: 10px;">
+                    <button type="submit" class="btn btn-primary">保存</button>
+                    <button type="button" class="btn btn-secondary" id="cancelBtn">取消</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        let currentEditId = null;
+        let allNodes = [];
+        let allTags = [];
+        
+        async function fetchTags() {
+            const response = await fetch('/api/tags');
+            allTags = await response.json();
+            renderTagFilter();
+            renderTagCheckboxes();
+        }
+        
+        async function fetchNodes() {
+            const typeFilter = document.getElementById('typeFilter').value;
+            const tagFilter = document.getElementById('tagFilter').value;
+            const searchQuery = document.getElementById('searchInput').value;
+            
+            let url = '/api/nodes?';
+            const params = new URLSearchParams();
+            
+            if (typeFilter) params.append('type', typeFilter);
+            if (tagFilter) params.append('tag', tagFilter);
+            if (searchQuery) params.append('search', searchQuery);
+            
+            url += params.toString();
+            
+            const response = await fetch(url);
+            allNodes = await response.json();
+            renderNodes();
+            renderRelationCheckboxes();
+        }
+        
+        function renderTagFilter() {
+            const tagFilter = document.getElementById('tagFilter');
+            const currentValue = tagFilter.value;
+            
+            tagFilter.innerHTML = '<option value="">全部标签</option>';
+            allTags.forEach(tag => {
+                const option = document.createElement('option');
+                option.value = tag.name;
+                option.textContent = tag.name;
+                option.selected = tag.name === currentValue;
+                tagFilter.appendChild(option);
+            });
+        }
+        
+        function renderTagCheckboxes(checkedTagIds = []) {
+            const container = document.getElementById('tagCheckboxes');
+            container.innerHTML = '';
+            
+            allTags.forEach(tag => {
+                const label = document.createElement('label');
+                label.className = 'checkbox-item';
+                
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.value = tag.id;
+                checkbox.checked = checkedTagIds.includes(tag.id);
+                
+                const span = document.createElement('span');
+                span.style.background = tag.color;
+                span.style.color = 'white';
+                span.style.padding = '2px 8px';
+                span.style.borderRadius = '12px';
+                span.style.fontSize = '12px';
+                span.textContent = tag.name;
+                
+                label.appendChild(checkbox);
+                label.appendChild(span);
+                container.appendChild(label);
+            });
+        }
+        
+        function renderRelationCheckboxes(excludeId = null, checkedIds = []) {
+            const container = document.getElementById('relationCheckboxes');
+            container.innerHTML = '';
+            
+            allNodes.forEach(node => {
+                if (excludeId && node.id === excludeId) return;
+                
+                const label = document.createElement('label');
+                label.className = 'checkbox-item';
+                
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.value = node.id;
+                checkbox.checked = checkedIds.includes(node.id);
+                
+                const span = document.createElement('span');
+                span.textContent = node.title;
+                span.style.fontSize = '12px';
+                span.style.color = '#333';
+                
+                label.appendChild(checkbox);
+                label.appendChild(span);
+                container.appendChild(label);
+            });
+            
+            if (container.children.length === 0) {
+                const p = document.createElement('p');
+                p.style.fontSize = '12px';
+                p.style.color = '#666';
+                p.textContent = '暂时没有可关联的节点';
+                container.appendChild(p);
+            }
+        }
+        
+        function renderNodes() {
+            const container = document.getElementById('nodesContainer');
+            
+            if (allNodes.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <h3>还没有节点</h3>
+                        <p>点击"新建节点"开始创建吧！</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = '';
+            
+            allNodes.forEach(node => {
+                const card = document.createElement('div');
+                card.className = `node-card ${node.node_type}${node.is_completed ? ' completed' : ''}`;
+                
+                let taskInfo = '';
+                if (node.node_type === 'task') {
+                    let dueDateClass = '';
+                    let dueDateText = '无截止日期';
+                    
+                    if (node.due_date) {
+                        const dueDate = new Date(node.due_date);
+                        const now = new Date();
+                        dueDateText = dueDate.toLocaleString('zh-CN');
+                        
+                        if (dueDate < now && !node.is_completed) {
+                            dueDateClass = 'overdue';
+                        }
+                    }
+                    
+                    taskInfo = `
+                        <div class="task-info">
+                            <span>状态：${node.is_completed ? '已完成 ✓' : '进行中'}</span>
+                            <span class="due-date ${dueDateClass}">截止：${dueDateText}</span>
+                        </div>
+                    `;
+                }
+                
+                let relationsHtml = '';
+                if (node.related_to && node.related_to.length > 0) {
+                    const relationLinks = node.related_to.map(r => 
+                        `<a href="#" class="related-link" data-id="${r.id}">${r.title}</a>`
+                    ).join(', ');
+                    relationsHtml = `<div class="relations">关联：${relationLinks}</div>`;
+                }
+                
+                card.innerHTML = `
+                    <div class="node-header">
+                        <h3 class="node-title">${escapeHtml(node.title)}</h3>
+                        <span class="node-type-badge">${node.node_type === 'note' ? '笔记' : '任务'}</span>
+                    </div>
+                    ${node.content ? `<div class="node-content">${escapeHtml(node.content)}</div>` : ''}
+                    <div class="node-meta">
+                        <div class="tag-list">
+                            ${node.tags.map(tag => 
+                                `<span class="tag" style="background: ${tag.color}">${escapeHtml(tag.name)}</span>`
+                            ).join('')}
+                        </div>
+                        ${taskInfo}
+                        ${relationsHtml}
+                    </div>
+                    <div class="node-actions">
+                        <button class="btn btn-secondary btn-sm edit-btn" data-id="${node.id}">编辑</button>
+                        ${node.node_type === 'task' ? 
+                            `<button class="btn btn-secondary btn-sm toggle-btn" data-id="${node.id}">
+                                ${node.is_completed ? '标记未完成' : '标记完成'}
+                            </button>` : ''}
+                        <button class="btn btn-danger btn-sm delete-btn" data-id="${node.id}">删除</button>
+                    </div>
+                `;
+                
+                container.appendChild(card);
+            });
+            
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', () => editNode(parseInt(btn.dataset.id)));
+            });
+            
+            document.querySelectorAll('.toggle-btn').forEach(btn => {
+                btn.addEventListener('click', () => toggleTask(parseInt(btn.dataset.id)));
+            });
+            
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', () => deleteNode(parseInt(btn.dataset.id)));
+            });
+            
+            document.querySelectorAll('.related-link').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    editNode(parseInt(link.dataset.id));
+                });
+            });
+        }
+        
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        async function createNode(data) {
+            const response = await fetch('/api/nodes', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            });
+            
+            if (!response.ok) {
+                const error = await response.json();
+                throw new Error(error.error || '创建失败');
+            }
+            
+            return response.json();
+        }
+        
+        async function updateNode(id, data) {
+            const response = await fetch(`/api/nodes/${id}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            });
+            
+            if (!response.ok) {
+                const error = await response.json();
+                throw new Error(error.error || '更新失败');
+            }
+            
+            return response.json();
+        }
+        
+        async function deleteNode(id) {
+            if (!confirm('确定要删除这个节点吗？')) return;
+            
+            await fetch(`/api/nodes/${id}`, {
+                method: 'DELETE'
+            });
+            
+            fetchNodes();
+        }
+        
+        async function toggleTask(id) {
+            const response = await fetch(`/api/nodes/${id}/toggle`, {
+                method: 'POST'
+            });
+            
+            fetchNodes();
+        }
+        
+        function openModal(nodeData = null) {
+            const modal = document.getElementById('nodeModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const form = document.getElementById('nodeForm');
+            const taskFields = document.getElementById('taskFields');
+            
+            currentEditId = nodeData ? nodeData.id : null;
+            modalTitle.textContent = nodeData ? '编辑节点' : '新建节点';
+            
+            form.reset();
+            
+            if (nodeData) {
+                document.getElementById('nodeType').value = nodeData.node_type;
+                document.getElementById('nodeTitle').value = nodeData.title;
+                document.getElementById('nodeContent').value = nodeData.content || '';
+                
+                if (nodeData.node_type === 'task') {
+                    taskFields.classList.add('show');
+                    document.getElementById('isCompleted').checked = nodeData.is_completed;
+                    if (nodeData.due_date) {
+                        const dueDate = new Date(nodeData.due_date);
+                        const formatted = dueDate.toISOString().slice(0, 16);
+                        document.getElementById('dueDate').value = formatted;
+                    } else {
+                        document.getElementById('dueDate').value = '';
+                    }
+                } else {
+                    taskFields.classList.remove('show');
+                }
+                
+                const checkedTagIds = nodeData.tags.map(t => t.id);
+                renderTagCheckboxes(checkedTagIds);
+                
+                const checkedRelationIds = nodeData.related_to.map(r => r.id);
+                renderRelationCheckboxes(nodeData.id, checkedRelationIds);
+            } else {
+                document.getElementById('nodeType').value = 'note';
+                taskFields.classList.remove('show');
+                renderTagCheckboxes();
+                renderRelationCheckboxes();
+            }
+            
+            modal.classList.add('show');
+        }
+        
+        function closeModal() {
+            const modal = document.getElementById('nodeModal');
+            modal.classList.remove('show');
+            currentEditId = null;
+        }
+        
+        async function editNode(id) {
+            const response = await fetch(`/api/nodes/${id}`);
+            const nodeData = await response.json();
+            openModal(nodeData);
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchTags();
+            fetchNodes();
+            
+            document.getElementById('addNodeBtn').addEventListener('click', () => openModal());
+            document.getElementById('closeModal').addEventListener('click', closeModal);
+            document.getElementById('cancelBtn').addEventListener('click', closeModal);
+            
+            document.getElementById('nodeType').addEventListener('change', (e) => {
+                const taskFields = document.getElementById('taskFields');
+                if (e.target.value === 'task') {
+                    taskFields.classList.add('show');
+                } else {
+                    taskFields.classList.remove('show');
+                }
+            });
+            
+            document.getElementById('nodeForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                const nodeType = document.getElementById('nodeType').value;
+                const title = document.getElementById('nodeTitle').value.trim();
+                const content = document.getElementById('nodeContent').value.trim();
+                
+                if (!title) {
+                    alert('请输入标题');
+                    return;
+                }
+                
+                const data = {
+                    node_type: nodeType,
+                    title: title,
+                    content: content
+                };
+                
+                if (nodeType === 'task') {
+                    data.is_completed = document.getElementById('isCompleted').checked;
+                    const dueDateValue = document.getElementById('dueDate').value;
+                    data.due_date = dueDateValue ? new Date(dueDateValue).toISOString() : null;
+                }
+                
+                const selectedTags = Array.from(document.querySelectorAll('#tagCheckboxes input:checked'))
+                    .map(input => parseInt(input.value));
+                data.tag_ids = selectedTags;
+                
+                const selectedRelations = Array.from(document.querySelectorAll('#relationCheckboxes input:checked'))
+                    .map(input => parseInt(input.value));
+                data.related_ids = selectedRelations;
+                
+                try {
+                    if (currentEditId) {
+                        await updateNode(currentEditId, data);
+                    } else {
+                        await createNode(data);
+                    }
+                    
+                    closeModal();
+                    fetchNodes();
+                } catch (error) {
+                    alert(error.message);
+                }
+            });
+            
+            document.getElementById('typeFilter').addEventListener('change', fetchNodes);
+            document.getElementById('tagFilter').addEventListener('change', fetchNodes);
+            
+            let searchTimeout;
+            document.getElementById('searchInput').addEventListener('input', () => {
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(fetchNodes, 300);
+            });
+            
+            document.getElementById('nodeModal').addEventListener('click', (e) => {
+                if (e.target.id === 'nodeModal') {
+                    closeModal();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
