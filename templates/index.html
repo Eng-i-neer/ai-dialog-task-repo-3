@@ -754,6 +754,7 @@
             allNodes.forEach(node => {
                 const card = document.createElement('div');
                 card.className = `node-card ${node.node_type}${node.is_completed ? ' completed' : ''}`;
+                card.dataset.nodeId = node.id;
                 
                 let taskInfo = '';
                 if (node.node_type === 'task') {
@@ -800,33 +801,52 @@
                     </div>
                 `;
                 
-                // 添加点击卡片进入详情页的事件
-                card.addEventListener('click', (e) => {
-                    // 排除按钮点击
-                    if (!e.target.closest('.node-actions')) {
-                        window.location.href = `/nodes/${node.id}`;
-                    }
-                });
-                
                 container.appendChild(card);
             });
+        }
+        
+        // 事件委托：处理卡片点击和按钮点击
+        function setupEventDelegation() {
+            const container = document.getElementById('nodesContainer');
             
-            // 为按钮添加事件监听器
-            const buttons = container.querySelectorAll('.edit-btn, .toggle-btn, .delete-btn');
-            buttons.forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    const nodeId = parseInt(btn.dataset.id);
-                    
-                    if (btn.classList.contains('edit-btn')) {
-                        editNode(nodeId);
-                    } else if (btn.classList.contains('toggle-btn')) {
-                        toggleTask(nodeId);
-                    } else if (btn.classList.contains('delete-btn')) {
-                        deleteNode(nodeId);
-                    }
-                });
-            });
+            // 移除旧的事件监听器（如果有）
+            container.removeEventListener('click', handleContainerClick);
+            
+            // 添加新的事件监听器
+            container.addEventListener('click', handleContainerClick);
+        }
+        
+        function handleContainerClick(e) {
+            const card = e.target.closest('.node-card');
+            if (!card) return;
+            
+            const nodeId = parseInt(card.dataset.nodeId);
+            
+            // 检查是否点击了按钮
+            const editBtn = e.target.closest('.edit-btn');
+            const toggleBtn = e.target.closest('.toggle-btn');
+            const deleteBtn = e.target.closest('.delete-btn');
+            
+            if (editBtn) {
+                e.stopPropagation();
+                editNode(nodeId);
+                return;
+            }
+            
+            if (toggleBtn) {
+                e.stopPropagation();
+                toggleTask(nodeId);
+                return;
+            }
+            
+            if (deleteBtn) {
+                e.stopPropagation();
+                deleteNode(nodeId);
+                return;
+            }
+            
+            // 点击卡片其他区域，跳转到详情页
+            window.location.href = `/nodes/${nodeId}`;
         }
         
         function escapeHtml(text) {
@@ -948,6 +968,7 @@
         document.addEventListener('DOMContentLoaded', () => {
             fetchTags();
             fetchNodes();
+            setupEventDelegation();
             
             document.getElementById('addNodeBtn').addEventListener('click', () => openModal());
             document.getElementById('closeModal').addEventListener('click', closeModal);
