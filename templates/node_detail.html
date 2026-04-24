@@ -683,9 +683,8 @@
             border-radius: 12px;
             box-shadow: 0 4px 20px rgba(0,0,0,0.15);
             padding: 6px 8px;
-            display: flex;
             gap: 2px;
-            z-index: 1000;
+            z-index: 99999;
             border: 2px solid #e0ddd8;
         }
 
@@ -1686,45 +1685,50 @@
             const toolbar = document.getElementById('floatingToolbar');
             if (!toolbar) return;
 
-            toolbar.classList.remove('show');
+            hideFloatingToolbar();
+
+            const rect = textarea.getBoundingClientRect();
+            
+            toolbar.style.position = 'fixed';
+            toolbar.style.display = 'none';
             toolbar.style.left = '0px';
             toolbar.style.top = '0px';
-            toolbar.style.transform = 'none';
+            toolbar.style.visibility = 'hidden';
+            toolbar.style.display = 'flex';
             
+            const toolbarRect = toolbar.getBoundingClientRect();
+            
+            let finalLeft = rect.left + (rect.width / 2) - (toolbarRect.width / 2);
+            let finalTop = rect.top - toolbarRect.height - 20;
+            
+            const viewportWidth = window.innerWidth;
+            const viewportHeight = window.innerHeight;
+            
+            const padding = 20;
+            
+            if (finalLeft < padding) finalLeft = padding;
+            if (finalLeft + toolbarRect.width > viewportWidth - padding) {
+                finalLeft = viewportWidth - toolbarRect.width - padding;
+            }
+            
+            if (finalTop < padding) {
+                finalTop = rect.bottom + 20;
+            }
+            
+            if (finalTop + toolbarRect.height > viewportHeight - padding) {
+                finalTop = viewportHeight - toolbarRect.height - padding;
+            }
+            
+            toolbar.style.left = `${finalLeft}px`;
+            toolbar.style.top = `${finalTop}px`;
+            toolbar.style.visibility = 'visible';
             toolbar.classList.add('show');
-            
-            requestAnimationFrame(() => {
-                const rect = textarea.getBoundingClientRect();
-                const toolbarRect = toolbar.getBoundingClientRect();
-                
-                let finalLeft = rect.left + (rect.width - toolbarRect.width) / 2;
-                let finalTop = rect.top - toolbarRect.height - 12;
-                
-                const viewportWidth = window.innerWidth;
-                const viewportHeight = window.innerHeight;
-                
-                if (finalLeft < 16) finalLeft = 16;
-                if (finalLeft + toolbarRect.width > viewportWidth - 16) {
-                    finalLeft = viewportWidth - toolbarRect.width - 16;
-                }
-                
-                if (finalTop < 16) {
-                    finalTop = rect.bottom + 12;
-                }
-                
-                if (finalTop + toolbarRect.height > viewportHeight - 16) {
-                    finalTop = viewportHeight - toolbarRect.height - 16;
-                }
-                
-                toolbar.style.left = `${finalLeft}px`;
-                toolbar.style.top = `${finalTop}px`;
-                toolbar.classList.add('show');
-            });
         }
 
         function hideFloatingToolbar() {
             const toolbar = document.getElementById('floatingToolbar');
             if (toolbar) {
+                toolbar.style.display = 'none';
                 toolbar.classList.remove('show');
             }
         }
