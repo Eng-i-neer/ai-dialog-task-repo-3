@@ -7,6 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <style>
         * {
             margin: 0;
@@ -41,14 +42,12 @@
             min-height: 100vh;
         }
 
-        /* ======== Container ======== */
         .container {
-            max-width: 800px;
+            max-width: 900px;
             margin: 0 auto;
             padding: 40px 24px;
         }
 
-        /* ======== Header ======== */
         .page-header {
             margin-bottom: 32px;
         }
@@ -97,13 +96,6 @@
         .type-pill.task { background: var(--mint); color: #3a6a40; }
         .type-pill.okr { background: var(--peach); color: #6a5a3a; }
 
-        .page-title {
-            font-size: 24px;
-            font-weight: 800;
-            color: var(--outline);
-            margin-bottom: 8px;
-        }
-
         .title-input {
             width: 100%;
             font-size: 24px;
@@ -122,9 +114,49 @@
             font-size: 12px;
             color: var(--outline-light);
             font-weight: 600;
+            margin-bottom: 16px;
         }
 
-        /* ======== Content Sections ======== */
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .header-btn {
+            padding: 7px 14px;
+            border: 2px solid #e0ddd8;
+            border-radius: 12px;
+            background: var(--card-bg);
+            color: var(--outline-light);
+            font-size: 13px;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .header-btn:hover {
+            border-color: #c8c4be;
+            background: #f8f6f2;
+        }
+
+        .header-btn.active {
+            background: var(--lavender);
+            border-color: var(--lavender);
+            color: var(--outline);
+        }
+
+        .header-btn.danger {
+            color: #c07070;
+            border-color: #e8d0d0;
+        }
+
+        .header-btn.danger:hover {
+            background: #fdf4f4;
+            border-color: #d8b0b0;
+        }
+
         .content-section {
             background: var(--card-bg);
             border-radius: var(--radius-lg);
@@ -153,7 +185,36 @@
             margin-top: 4px;
         }
 
-        /* ======== OKR Specific Styles ======== */
+        .view-toggle {
+            display: flex;
+            gap: 4px;
+            background: #f0eeea;
+            padding: 4px;
+            border-radius: 12px;
+        }
+
+        .view-btn {
+            padding: 6px 12px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            color: var(--outline-light);
+            transition: all 0.2s;
+        }
+
+        .view-btn:hover {
+            background: #e5e3e0;
+        }
+
+        .view-btn.active {
+            background: var(--card-bg);
+            color: var(--outline);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+
         .objective-section {
             background: linear-gradient(135deg, var(--peach) 0%, #FFF3D6 100%);
             border: 2px solid rgba(74, 74, 74, 0.1);
@@ -185,19 +246,6 @@
 
         .objective-input::placeholder { color: #a89878; }
 
-        .key-results-section .section-title {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .kr-count {
-            font-size: 12px;
-            color: var(--outline-light);
-            font-weight: 600;
-        }
-
-        /* ======== Task List Styles (for task and OKR KR) ======== */
         .task-list {
             display: flex;
             flex-direction: column;
@@ -205,7 +253,7 @@
 
         .task-item {
             display: flex;
-            align-items: center;
+            flex-direction: column;
             min-height: 50px;
             padding: 12px 0;
             border-bottom: 1px solid var(--divider);
@@ -230,7 +278,12 @@
             pointer-events: auto;
         }
 
-        /* Checkbox */
+        .task-item-header {
+            display: flex;
+            align-items: center;
+            width: 100%;
+        }
+
         .task-checkbox-container {
             display: flex;
             align-items: center;
@@ -272,7 +325,6 @@
             color: var(--outline);
         }
 
-        /* Task Content */
         .task-content {
             flex: 1;
             min-height: 24px;
@@ -300,7 +352,6 @@
             color: var(--completed-color);
         }
 
-        /* Delete Button */
         .task-delete-btn {
             padding: 6px 10px;
             border: none;
@@ -323,7 +374,41 @@
             color: #9a5050;
         }
 
-        /* ======== Add Task Button ======== */
+        .task-date-section {
+            display: flex;
+            gap: 16px;
+            margin-top: 8px;
+            margin-left: 32px;
+            align-items: center;
+        }
+
+        .date-input-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .date-input-group label {
+            font-size: 12px;
+            color: var(--outline-light);
+            font-weight: 600;
+        }
+
+        .date-input {
+            padding: 4px 8px;
+            border: 1px solid #e0ddd8;
+            border-radius: 6px;
+            font-size: 12px;
+            font-family: inherit;
+            color: var(--outline);
+            background: white;
+        }
+
+        .date-input:focus {
+            outline: none;
+            border-color: var(--outline-light);
+        }
+
         .add-task-btn {
             display: flex;
             align-items: center;
@@ -356,25 +441,282 @@
             font-weight: 700;
         }
 
-        /* ======== Note Content Styles ======== */
+        .gantt-section {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+            margin-bottom: 24px;
+            overflow-x: auto;
+        }
+
+        .gantt-container {
+            min-width: 600px;
+        }
+
+        .gantt-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #e5e3e0;
+        }
+
+        .gantt-title-col {
+            width: 200px;
+            flex-shrink: 0;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--outline-light);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .gantt-timeline {
+            flex: 1;
+            display: flex;
+            gap: 2px;
+            min-width: 400px;
+        }
+
+        .gantt-day {
+            flex: 1;
+            text-align: center;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--outline-light);
+            min-width: 40px;
+        }
+
+        .gantt-day.weekend {
+            background: #faf8f5;
+        }
+
+        .gantt-day.today {
+            background: var(--lavender);
+            border-radius: 4px;
+        }
+
+        .gantt-row {
+            display: flex;
+            align-items: center;
+            min-height: 44px;
+            border-bottom: 1px solid var(--divider);
+            transition: background 0.2s;
+        }
+
+        .gantt-row:hover {
+            background: var(--hover-bg);
+        }
+
+        .gantt-label-col {
+            width: 200px;
+            flex-shrink: 0;
+            padding-right: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .gantt-label-col.completed {
+            text-decoration: line-through;
+            color: var(--completed-color);
+        }
+
+        .gantt-bar-col {
+            flex: 1;
+            min-width: 400px;
+            position: relative;
+            height: 44px;
+            display: flex;
+            align-items: center;
+        }
+
+        .gantt-bar-wrapper {
+            position: relative;
+            width: 100%;
+            height: 24px;
+            display: flex;
+            align-items: center;
+        }
+
+        .gantt-bar {
+            position: absolute;
+            height: 20px;
+            background: linear-gradient(180deg, var(--mint) 0%, #a8d6ab 100%);
+            border-radius: 10px;
+            border: 2px solid var(--outline);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: all 0.2s;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--outline);
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            padding: 0 4px;
+        }
+
+        .gantt-bar:hover {
+            transform: scaleY(1.1);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        .gantt-bar.completed {
+            background: linear-gradient(180deg, var(--completed-color) 0%, #888 100%);
+        }
+
+        .gantt-empty {
+            text-align: center;
+            padding: 32px;
+            color: var(--outline-light);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .note-container {
+            position: relative;
+        }
+
+        .note-toolbar {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 16px;
+            background: #f0eeea;
+            padding: 8px;
+            border-radius: 12px;
+        }
+
+        .format-btn {
+            padding: 6px 10px;
+            border: none;
+            background: transparent;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            color: var(--outline);
+            transition: all 0.2s;
+        }
+
+        .format-btn:hover {
+            background: #e5e3e0;
+        }
+
+        .format-btn:active {
+            background: #dddbd6;
+        }
+
         .note-content-input {
             width: 100%;
             font-size: 15px;
             font-weight: 600;
-            border: none;
+            border: 1px solid #e0ddd8;
+            border-radius: 12px;
             outline: none;
-            background: transparent;
+            background: white;
             color: var(--outline);
             font-family: inherit;
-            padding: 0;
-            resize: none;
+            padding: 16px;
+            resize: vertical;
             line-height: 1.8;
             min-height: 300px;
         }
 
-        .note-content-input::placeholder { color: #c8c4be; }
+        .note-content-input:focus {
+            border-color: var(--outline-light);
+        }
 
-        /* ======== Sidebar Controls ======== */
+        .note-preview {
+            padding: 16px;
+            background: white;
+            border: 1px solid #e0ddd8;
+            border-radius: 12px;
+            min-height: 300px;
+            font-size: 15px;
+            line-height: 1.8;
+            color: var(--outline);
+        }
+
+        .note-preview h1, .note-preview h2, .note-preview h3 {
+            margin-top: 24px;
+            margin-bottom: 12px;
+            font-weight: 800;
+        }
+
+        .note-preview h1 { font-size: 28px; }
+        .note-preview h2 { font-size: 24px; }
+        .note-preview h3 { font-size: 20px; }
+
+        .note-preview p {
+            margin-bottom: 12px;
+        }
+
+        .note-preview strong {
+            font-weight: 800;
+        }
+
+        .note-preview em {
+            font-style: italic;
+        }
+
+        .note-preview ul, .note-preview ol {
+            margin-left: 20px;
+            margin-bottom: 12px;
+        }
+
+        .note-preview li {
+            margin-bottom: 4px;
+        }
+
+        .note-preview code {
+            background: #f0eeea;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+        }
+
+        .note-preview pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin-bottom: 12px;
+        }
+
+        .note-preview pre code {
+            background: transparent;
+            padding: 0;
+            color: #f8f8f2;
+        }
+
+        .note-preview blockquote {
+            border-left: 4px solid var(--mint);
+            padding-left: 16px;
+            margin-left: 0;
+            margin-bottom: 12px;
+            color: var(--outline-light);
+        }
+
+        .note-preview a {
+            color: #0066cc;
+            text-decoration: underline;
+        }
+
+        .note-preview hr {
+            border: none;
+            border-top: 2px solid #e0ddd8;
+            margin: 24px 0;
+        }
+
         .task-controls {
             margin-top: 24px;
             background: var(--card-bg);
@@ -440,7 +782,6 @@
             border-color: #c8c4be;
         }
 
-        /* Tags */
         .tag-chips {
             display: flex;
             flex-wrap: wrap;
@@ -492,7 +833,6 @@
             background: #faf8f5;
         }
 
-        /* ======== Save Indicator ======== */
         .save-indicator {
             position: fixed;
             top: 16px;
@@ -523,42 +863,6 @@
             color: var(--outline);
         }
 
-        /* ======== Header Actions ======== */
-        .header-actions {
-            display: flex;
-            gap: 10px;
-            margin-top: 16px;
-        }
-
-        .header-btn {
-            padding: 7px 14px;
-            border: 2px solid #e0ddd8;
-            border-radius: 12px;
-            background: var(--card-bg);
-            color: var(--outline-light);
-            font-size: 13px;
-            font-weight: 700;
-            font-family: inherit;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .header-btn:hover {
-            border-color: #c8c4be;
-            background: #f8f6f2;
-        }
-
-        .header-btn.danger {
-            color: #c07070;
-            border-color: #e8d0d0;
-        }
-
-        .header-btn.danger:hover {
-            background: #fdf4f4;
-            border-color: #d8b0b0;
-        }
-
-        /* ======== Modal ======== */
         .modal {
             display: none;
             position: fixed;
@@ -645,7 +949,6 @@
         .modal-btn.cancel   { background: #eae8e4; color: var(--outline-light); }
         .modal-btn.danger   { background: var(--pink); color: #8a4a4a; }
 
-        /* Empty State */
         .empty-hint {
             text-align: center;
             padding: 32px 20px;
@@ -654,31 +957,37 @@
             font-weight: 600;
         }
 
-        /* Responsive */
+        .hidden {
+            display: none !important;
+        }
+
         @media (max-width: 768px) {
             .container {
                 padding: 24px 16px;
             }
             
-            .page-title {
+            .title-input {
                 font-size: 20px;
             }
             
-            .title-input {
-                font-size: 20px;
+            .gantt-section {
+                padding: 16px;
+            }
+            
+            .gantt-label-col,
+            .gantt-title-col {
+                width: 120px;
             }
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <!-- Save Indicator -->
         <div id="saveIndicator" class="save-indicator saved">
             <span>✓</span>
             <span>已保存</span>
         </div>
 
-        <!-- Header -->
         <div class="page-header">
             <div class="breadcrumb">
                 <a href="/">
@@ -702,34 +1011,35 @@
             </div>
 
             <div class="header-actions">
+                {% if node.node_type == 'okr' %}
+                <button class="header-btn active" id="viewListBtn">📋 列表视图</button>
+                <button class="header-btn" id="viewGanttBtn">📊 甘特图</button>
+                {% endif %}
+                {% if node.node_type == 'note' %}
+                <button class="header-btn active" id="viewEditBtn">✏️ 编辑</button>
+                <button class="header-btn" id="viewPreviewBtn">👁️ 预览</button>
+                {% endif %}
                 <button class="header-btn" id="backBtn">返回首页</button>
                 <button class="header-btn danger" id="deleteBtn">删除</button>
             </div>
         </div>
 
-        <!-- Content Sections based on node type -->
         {% if node.node_type == 'okr' %}
-            <!-- OKR: Objective Section -->
             <div class="content-section objective-section" id="objectiveSection">
                 <div class="objective-label">Objective · 目标</div>
                 <textarea class="objective-input" id="objectiveInput"
                           placeholder="输入你的目标...">{% set parts = node.content.split('### Key Results') %}{{ parts[0].replace('### Objective（目标）', '').strip() }}</textarea>
             </div>
 
-            <!-- OKR: Key Results Section -->
-            <div class="content-section key-results-section">
+            <div class="content-section key-results-section" id="krListSection">
                 <div class="section-header">
                     <div>
-                        <div class="section-title">
-                            Key Results · 关键结果
-                            <span class="kr-count" id="krCount">0</span>
-                        </div>
-                        <div class="section-subtitle">用于衡量目标实现的关键指标</div>
+                        <div class="section-title">Key Results · 关键结果</div>
+                        <div class="section-subtitle">点击复选框标记完成，可设置开始/结束日期</div>
                     </div>
                 </div>
                 
                 <div class="task-list" id="krList">
-                    <!-- Key Results will be rendered by JavaScript -->
                 </div>
                 
                 <button class="add-task-btn" id="addKrBtn">
@@ -738,8 +1048,19 @@
                 </button>
             </div>
 
+            <div class="gantt-section hidden" id="krGanttSection">
+                <div class="section-header">
+                    <div>
+                        <div class="section-title">甘特图 · 时间线</div>
+                        <div class="section-subtitle">查看各关键结果的时间安排</div>
+                    </div>
+                </div>
+                
+                <div class="gantt-container" id="ganttContainer">
+                </div>
+            </div>
+
         {% elif node.node_type == 'task' %}
-            <!-- Task: Task List Section -->
             <div class="content-section">
                 <div class="section-header">
                     <div>
@@ -749,7 +1070,6 @@
                 </div>
                 
                 <div class="task-list" id="taskList">
-                    <!-- Task items will be rendered by JavaScript -->
                 </div>
                 
                 <button class="add-task-btn" id="addTaskBtn">
@@ -759,20 +1079,31 @@
             </div>
 
         {% else %}
-            <!-- Note: Simple Content Section -->
-            <div class="content-section">
+            <div class="content-section note-section" id="noteSection">
                 <div class="section-header">
                     <div>
                         <div class="section-title">笔记内容</div>
-                        <div class="section-subtitle">支持多行文本</div>
+                        <div class="section-subtitle">支持 Markdown 语法</div>
                     </div>
                 </div>
-                <textarea class="note-content-input" id="noteContentInput"
-                          placeholder="开始输入内容...">{{ node.content }}</textarea>
+
+                <div class="note-toolbar hidden" id="noteToolbar">
+                    <button class="format-btn" data-action="bold">B</button>
+                    <button class="format-btn" data-action="italic">I</button>
+                    <button class="format-btn" data-action="strikethrough">S</button>
+                    <button class="format-btn" data-action="heading">H</button>
+                    <button class="format-btn" data-action="link">🔗</button>
+                    <button class="format-btn" data-action="code">{'<>'}</button>
+                </div>
+
+                <div class="note-container">
+                    <textarea class="note-content-input" id="noteContentInput"
+                              placeholder="开始输入内容... 支持 Markdown 语法">{{ node.content }}</textarea>
+                    <div class="note-preview hidden" id="notePreview"></div>
+                </div>
             </div>
         {% endif %}
 
-        <!-- Task Controls (for task and okr) -->
         {% if node.node_type == 'task' or node.node_type == 'okr' %}
         <div class="task-controls">
             <div class="control-section">
@@ -792,7 +1123,6 @@
         </div>
         {% endif %}
 
-        <!-- Tags Section (for all types) -->
         <div class="task-controls">
             <div class="control-section">
                 <div class="control-label">标签</div>
@@ -810,7 +1140,6 @@
         </div>
     </div>
 
-    <!-- Delete Modal -->
     <div class="modal" id="deleteModal">
         <div class="modal-box">
             <div class="modal-box-header">
@@ -827,7 +1156,6 @@
         </div>
     </div>
 
-    <!-- Tag Modal -->
     <div class="modal" id="tagModal">
         <div class="modal-box">
             <div class="modal-box-header">
@@ -848,31 +1176,31 @@
         const nodeType = '{{ node.node_type }}';
         let saveTimeout = null;
         let isSaving = false;
+        let currentView = 'list';
+        let noteMode = 'edit';
 
-        // DOM Elements
         const titleInput = document.getElementById('titleInput');
         const saveIndicator = document.getElementById('saveIndicator');
         const tagsContainer = document.getElementById('tagsContainer');
         const isCompletedCheckbox = document.getElementById('isCompleted');
         const dueDateInput = document.getElementById('dueDate');
         const noteContentInput = document.getElementById('noteContentInput');
+        const notePreview = document.getElementById('notePreview');
+        const noteToolbar = document.getElementById('noteToolbar');
         
-        // Task/KR specific
         const taskList = document.getElementById('taskList');
         const krList = document.getElementById('krList');
+        const krListSection = document.getElementById('krListSection');
+        const krGanttSection = document.getElementById('krGanttSection');
+        const ganttContainer = document.getElementById('ganttContainer');
         const addTaskBtn = document.getElementById('addTaskBtn');
         const addKrBtn = document.getElementById('addKrBtn');
         const objectiveInput = document.getElementById('objectiveInput');
-        const krCount = document.getElementById('krCount');
 
-        // Task/KR Items Data
         let taskItems = [];
         let krItems = [];
-
-        // Current State
         let currentTagIds = [{% for tag in node.tags %}{{ tag.id }}{% if not loop.last %},{% endif %}{% endfor %}];
 
-        // Parse OKR content
         function parseOkrContent(content) {
             const parts = content.split('### Key Results');
             const objective = parts[0].replace('### Objective（目标）', '').trim();
@@ -884,6 +1212,15 @@
                 krs = lines.filter(line => line.trim()).map((line, index) => {
                     let content = line.trim();
                     let completed = false;
+                    let startDate = null;
+                    let endDate = null;
+                    
+                    const dateMatch = content.match(/\| start:([^|]+)\| end:([^\s]+)/);
+                    if (dateMatch) {
+                        startDate = dateMatch[1].trim();
+                        endDate = dateMatch[2].trim();
+                        content = content.substring(0, content.indexOf('| start:')).trim();
+                    }
                     
                     if (content.startsWith('1.') || content.startsWith('2.') || content.startsWith('3.') || 
                         content.startsWith('4.') || content.startsWith('5.') || content.startsWith('6.')) {
@@ -900,7 +1237,9 @@
                     return {
                         id: Date.now() + index,
                         content: content,
-                        completed: completed
+                        completed: completed,
+                        startDate: startDate,
+                        endDate: endDate
                     };
                 });
             }
@@ -908,7 +1247,6 @@
             return { objective, krs };
         }
 
-        // Parse Task content
         function parseTaskContent(content) {
             if (!content || !content.trim()) {
                 return [];
@@ -934,13 +1272,150 @@
             });
         }
 
-        // Initialize
+        function generateDateRange() {
+            const dates = [];
+            const today = new Date();
+            const startDate = new Date(today);
+            startDate.setDate(startDate.getDate() - 7);
+            
+            for (let i = 0; i < 21; i++) {
+                const date = new Date(startDate);
+                date.setDate(date.getDate() + i);
+                dates.push({
+                    date: date,
+                    dateStr: date.toISOString().split('T')[0],
+                    day: date.getDate(),
+                    weekday: date.getDay(),
+                    isToday: date.toDateString() === today.toDateString()
+                });
+            }
+            return dates;
+        }
+
+        function renderGantt() {
+            if (!ganttContainer) return;
+            
+            const dates = generateDateRange();
+            const krsWithDates = krItems.filter(kr => kr.startDate && kr.endDate);
+            
+            if (krsWithDates.length === 0) {
+                ganttContainer.innerHTML = `
+                    <div class="gantt-empty">
+                        暂无带有日期的关键结果<br>
+                        <small style="font-size:12px;">请在列表视图中为关键结果设置开始和结束日期</small>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = `
+                <div class="gantt-header">
+                    <div class="gantt-title-col">关键结果</div>
+                    <div class="gantt-timeline">
+                        ${dates.map(d => `
+                            <div class="gantt-day ${d.isToday ? 'today' : ''} ${(d.weekday === 0 || d.weekday === 6) ? 'weekend' : ''}">
+                                ${d.day}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            krsWithDates.forEach((kr, index) => {
+                const startIdx = dates.findIndex(d => d.dateStr === kr.startDate);
+                const endIdx = dates.findIndex(d => d.dateStr === kr.endDate);
+                
+                if (startIdx === -1 || endIdx === -1) return;
+                
+                const startPercent = (startIdx / dates.length) * 100;
+                const widthPercent = ((endIdx - startIdx + 1) / dates.length) * 100;
+                
+                html += `
+                    <div class="gantt-row">
+                        <div class="gantt-label-col ${kr.completed ? 'completed' : ''}">
+                            ${kr.content.length > 20 ? kr.content.substring(0, 20) + '...' : kr.content}
+                        </div>
+                        <div class="gantt-bar-col">
+                            <div class="gantt-bar-wrapper">
+                                <div class="gantt-bar ${kr.completed ? 'completed' : ''}"
+                                     style="left: ${startPercent}%; width: ${widthPercent}%;"
+                                     title="${kr.content} (${kr.startDate} ~ ${kr.endDate})">
+                                    ${Math.round(widthPercent) > 5 ? `${Math.round(widthPercent)}%` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            ganttContainer.innerHTML = html;
+        }
+
+        function switchView(view) {
+            if (!krListSection || !krGanttSection) return;
+            
+            const viewListBtn = document.getElementById('viewListBtn');
+            const viewGanttBtn = document.getElementById('viewGanttBtn');
+            
+            currentView = view;
+            
+            if (view === 'list') {
+                krListSection.classList.remove('hidden');
+                krGanttSection.classList.add('hidden');
+                if (viewListBtn) viewListBtn.classList.add('active');
+                if (viewGanttBtn) viewGanttBtn.classList.remove('active');
+            } else {
+                krListSection.classList.add('hidden');
+                krGanttSection.classList.remove('hidden');
+                if (viewListBtn) viewListBtn.classList.remove('active');
+                if (viewGanttBtn) viewGanttBtn.classList.add('active');
+                renderGantt();
+            }
+        }
+
+        function renderMarkdown() {
+            if (!noteContentInput || !notePreview) return;
+            
+            const content = noteContentInput.value;
+            if (typeof marked !== 'undefined') {
+                try {
+                    notePreview.innerHTML = marked.parse(content);
+                } catch (e) {
+                    notePreview.innerHTML = '<p style="color: #c07070;">Markdown 解析错误</p>';
+                }
+            } else {
+                notePreview.innerHTML = '<p>请确保 marked.js 已加载</p>';
+            }
+        }
+
+        function switchNoteMode(mode) {
+            if (!noteContentInput || !notePreview || !noteToolbar) return;
+            
+            noteMode = mode;
+            const viewEditBtn = document.getElementById('viewEditBtn');
+            const viewPreviewBtn = document.getElementById('viewPreviewBtn');
+            
+            if (mode === 'edit') {
+                noteContentInput.classList.remove('hidden');
+                notePreview.classList.add('hidden');
+                noteToolbar.classList.add('hidden');
+                if (viewEditBtn) viewEditBtn.classList.add('active');
+                if (viewPreviewBtn) viewPreviewBtn.classList.remove('active');
+            } else {
+                renderMarkdown();
+                noteContentInput.classList.add('hidden');
+                notePreview.classList.remove('hidden');
+                noteToolbar.classList.add('hidden');
+                if (viewEditBtn) viewEditBtn.classList.remove('active');
+                if (viewPreviewBtn) viewPreviewBtn.classList.add('active');
+            }
+        }
+
         function init() {
             if (nodeType === 'okr') {
                 const okrData = parseOkrContent(`{{ node.content|replace('\n', '\\n')|replace('"', '\\"') }}`);
                 krItems = okrData.krs;
                 renderKrList();
-                updateKrCount();
             } else if (nodeType === 'task') {
                 taskItems = parseTaskContent(`{{ node.content|replace('\n', '\\n')|replace('"', '\\"') }}`);
                 renderTaskList();
@@ -948,7 +1423,6 @@
             bindEvents();
         }
 
-        // Render task list
         function renderTaskList() {
             if (!taskList) return;
 
@@ -964,20 +1438,22 @@
                 taskItem.dataset.taskId = task.id;
                 
                 taskItem.innerHTML = `
-                    <div class="task-checkbox-container">
-                        <input type="checkbox" class="task-checkbox" 
-                               ${task.completed ? 'checked' : ''}
-                               data-index="${index}">
+                    <div class="task-item-header">
+                        <div class="task-checkbox-container">
+                            <input type="checkbox" class="task-checkbox" 
+                                   ${task.completed ? 'checked' : ''}
+                                   data-index="${index}">
+                        </div>
+                        <div class="task-content">
+                            <textarea class="task-content-input" 
+                                      placeholder="输入任务内容..."
+                                      data-index="${index}"
+                                      rows="1">${task.content}</textarea>
+                        </div>
+                        <button class="task-delete-btn" data-index="${index}">
+                            删除
+                        </button>
                     </div>
-                    <div class="task-content">
-                        <textarea class="task-content-input" 
-                                  placeholder="输入任务内容..."
-                                  data-index="${index}"
-                                  rows="1">${task.content}</textarea>
-                    </div>
-                    <button class="task-delete-btn" data-index="${index}">
-                        删除
-                    </button>
                 `;
                 
                 taskList.appendChild(taskItem);
@@ -986,7 +1462,6 @@
             bindTaskListEvents('task');
         }
 
-        // Render KR list
         function renderKrList() {
             if (!krList) return;
 
@@ -1002,45 +1477,53 @@
                 krItem.dataset.krId = kr.id;
                 
                 krItem.innerHTML = `
-                    <div class="task-checkbox-container">
-                        <input type="checkbox" class="task-checkbox" 
-                               ${kr.completed ? 'checked' : ''}
-                               data-index="${index}">
+                    <div class="task-item-header">
+                        <div class="task-checkbox-container">
+                            <input type="checkbox" class="task-checkbox" 
+                                   ${kr.completed ? 'checked' : ''}
+                                   data-index="${index}">
+                        </div>
+                        <div class="task-content">
+                            <textarea class="task-content-input" 
+                                      placeholder="输入关键结果..."
+                                      data-index="${index}"
+                                      rows="1">${kr.content}</textarea>
+                        </div>
+                        <button class="task-delete-btn" data-index="${index}">
+                            删除
+                        </button>
                     </div>
-                    <div class="task-content">
-                        <textarea class="task-content-input" 
-                                  placeholder="输入关键结果..."
-                                  data-index="${index}"
-                                  rows="1">${kr.content}</textarea>
+                    <div class="task-date-section">
+                        <div class="date-input-group">
+                            <label>开始:</label>
+                            <input type="date" class="date-input" 
+                                   data-index="${index}"
+                                   data-type="start"
+                                   value="${kr.startDate || ''}">
+                        </div>
+                        <div class="date-input-group">
+                            <label>结束:</label>
+                            <input type="date" class="date-input" 
+                                   data-index="${index}"
+                                   data-type="end"
+                                   value="${kr.endDate || ''}">
+                        </div>
                     </div>
-                    <button class="task-delete-btn" data-index="${index}">
-                        删除
-                    </button>
                 `;
                 
                 krList.appendChild(krItem);
             });
 
             bindTaskListEvents('kr');
-            updateKrCount();
         }
 
-        // Update KR count
-        function updateKrCount() {
-            if (!krCount) return;
-            const completed = krItems.filter(kr => kr.completed).length;
-            krCount.textContent = `(${completed}/${krItems.length})`;
-        }
-
-        // Bind task list events
         function bindTaskListEvents(type) {
             const list = type === 'kr' ? krList : taskList;
             const items = type === 'kr' ? krItems : taskItems;
             
             if (!list) return;
 
-            // Checkbox events
-            document.querySelectorAll(`.task-list .task-checkbox`).forEach(checkbox => {
+            document.querySelectorAll('.task-checkbox').forEach(checkbox => {
                 checkbox.addEventListener('change', (e) => {
                     const index = parseInt(e.target.dataset.index);
                     items[index].completed = e.target.checked;
@@ -1052,13 +1535,11 @@
                         taskItem.classList.remove('completed');
                     }
                     
-                    if (type === 'kr') updateKrCount();
                     autoSave();
                 });
             });
 
-            // Task content input events
-            document.querySelectorAll(`.task-list .task-content-input`).forEach(input => {
+            document.querySelectorAll('.task-content-input').forEach(input => {
                 input.addEventListener('input', (e) => {
                     const index = parseInt(e.target.dataset.index);
                     items[index].content = e.target.value;
@@ -1074,8 +1555,7 @@
                 input.style.height = (input.scrollHeight) + 'px';
             });
 
-            // Delete button events
-            document.querySelectorAll(`.task-list .task-delete-btn`).forEach(btn => {
+            document.querySelectorAll('.task-delete-btn').forEach(btn => {
                 btn.addEventListener('click', (e) => {
                     const index = parseInt(e.target.dataset.index);
                     items.splice(index, 1);
@@ -1087,9 +1567,24 @@
                     autoSave();
                 });
             });
+
+            if (type === 'kr') {
+                document.querySelectorAll('.date-input').forEach(input => {
+                    input.addEventListener('change', (e) => {
+                        const index = parseInt(e.target.dataset.index);
+                        const dateType = e.target.dataset.type;
+                        
+                        if (dateType === 'start') {
+                            items[index].startDate = e.target.value || null;
+                        } else {
+                            items[index].endDate = e.target.value || null;
+                        }
+                        autoSave();
+                    });
+                });
+            }
         }
 
-        // Update save indicator
         function updateSaveStatus(status) {
             saveIndicator.className = 'save-indicator show ' + status;
             if (status === 'saving') {
@@ -1103,13 +1598,16 @@
             }, 2000);
         }
 
-        // Build content to save
         function buildContent() {
             if (nodeType === 'okr') {
                 const objective = objectiveInput ? objectiveInput.value.trim() : '';
                 const krStrings = krItems.map(kr => {
                     const checkbox = kr.completed ? '[x]' : '[ ]';
-                    return `${checkbox} ${kr.content}`;
+                    let str = `${checkbox} ${kr.content}`;
+                    if (kr.startDate && kr.endDate) {
+                        str += ` | start:${kr.startDate}| end:${kr.endDate}`;
+                    }
+                    return str;
                 }).join('\n');
                 
                 return `### Objective（目标）
@@ -1128,14 +1626,12 @@ ${krStrings}`;
             return '';
         }
 
-        // Auto save
         function autoSave() {
             if (saveTimeout) clearTimeout(saveTimeout);
             updateSaveStatus('saving');
             saveTimeout = setTimeout(() => saveChanges(), 500);
         }
 
-        // Save changes to database
         async function saveChanges() {
             if (isSaving) return;
             isSaving = true;
@@ -1164,7 +1660,6 @@ ${krStrings}`;
             isSaving = false;
         }
 
-        // Bind general events
         function bindEvents() {
             if (titleInput) titleInput.addEventListener('input', autoSave);
             if (noteContentInput) noteContentInput.addEventListener('input', autoSave);
@@ -1172,7 +1667,16 @@ ${krStrings}`;
             if (isCompletedCheckbox) isCompletedCheckbox.addEventListener('change', autoSave);
             if (dueDateInput) dueDateInput.addEventListener('change', autoSave);
 
-            // Add task button
+            const viewListBtn = document.getElementById('viewListBtn');
+            const viewGanttBtn = document.getElementById('viewGanttBtn');
+            if (viewListBtn) viewListBtn.addEventListener('click', () => switchView('list'));
+            if (viewGanttBtn) viewGanttBtn.addEventListener('click', () => switchView('gantt'));
+
+            const viewEditBtn = document.getElementById('viewEditBtn');
+            const viewPreviewBtn = document.getElementById('viewPreviewBtn');
+            if (viewEditBtn) viewEditBtn.addEventListener('click', () => switchNoteMode('edit'));
+            if (viewPreviewBtn) viewPreviewBtn.addEventListener('click', () => switchNoteMode('preview'));
+
             if (addTaskBtn) {
                 addTaskBtn.addEventListener('click', () => {
                     taskItems.push({
@@ -1192,13 +1696,19 @@ ${krStrings}`;
                 });
             }
 
-            // Add KR button
             if (addKrBtn) {
                 addKrBtn.addEventListener('click', () => {
+                    const today = new Date().toISOString().split('T')[0];
+                    const nextWeek = new Date();
+                    nextWeek.setDate(nextWeek.getDate() + 7);
+                    const nextWeekStr = nextWeek.toISOString().split('T')[0];
+                    
                     krItems.push({
                         id: Date.now(),
                         content: '',
-                        completed: false
+                        completed: false,
+                        startDate: today,
+                        endDate: nextWeekStr
                     });
                     renderKrList();
                     autoSave();
@@ -1212,7 +1722,6 @@ ${krStrings}`;
                 });
             }
 
-            // Tag chips
             document.querySelectorAll('.tag-chip').forEach(tag => {
                 tag.addEventListener('click', () => {
                     const tagId = parseInt(tag.dataset.tagId);
@@ -1232,7 +1741,6 @@ ${krStrings}`;
                 });
             });
 
-            // Back button
             const backBtn = document.getElementById('backBtn');
             if (backBtn) {
                 backBtn.addEventListener('click', () => {
@@ -1240,7 +1748,6 @@ ${krStrings}`;
                 });
             }
 
-            // Delete button
             const deleteBtn = document.getElementById('deleteBtn');
             const deleteModal = document.getElementById('deleteModal');
             if (deleteBtn && deleteModal) {
@@ -1267,7 +1774,6 @@ ${krStrings}`;
                 });
             }
 
-            // Tag modal
             const tagModal = document.getElementById('tagModal');
             const addTagBtnEl = document.getElementById('addTagBtn');
             const newTagName = document.getElementById('newTagName');
