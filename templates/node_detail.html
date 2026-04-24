@@ -658,6 +658,124 @@
             margin-bottom: 12px;
         }
 
+        /* Split view */
+        .note-split-container {
+            display: flex;
+            gap: 16px;
+        }
+
+        .note-split-pane {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .note-split-pane .note-content-input,
+        .note-split-pane .note-preview {
+            height: 400px;
+            overflow-y: auto;
+        }
+
+        /* Floating toolbar */
+        .floating-toolbar {
+            position: fixed;
+            display: none;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            padding: 6px 8px;
+            display: flex;
+            gap: 2px;
+            z-index: 1000;
+            border: 2px solid #e0ddd8;
+        }
+
+        .floating-toolbar.show {
+            display: flex;
+        }
+
+        .floating-toolbar::before {
+            content: '';
+            position: absolute;
+            top: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+            border-bottom: 8px solid #e0ddd8;
+        }
+
+        .floating-toolbar::after {
+            content: '';
+            position: absolute;
+            top: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 7px solid transparent;
+            border-right: 7px solid transparent;
+            border-bottom: 7px solid var(--card-bg);
+            z-index: 1;
+        }
+
+        .floating-toolbar .format-btn {
+            padding: 8px 12px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            color: var(--outline);
+            transition: all 0.2s;
+            min-width: 36px;
+        }
+
+        .floating-toolbar .format-btn:hover {
+            background: #f0eeea;
+        }
+
+        .floating-toolbar .format-btn:active {
+            background: #e5e3e0;
+        }
+
+        .floating-toolbar .format-btn.separator {
+            width: 1px;
+            min-width: 1px;
+            padding: 0;
+            margin: 6px 2px;
+            background: #e0ddd8;
+        }
+
+        /* View mode buttons */
+        .view-mode-toggle {
+            display: flex;
+            gap: 4px;
+            background: #f0eeea;
+            padding: 4px;
+            border-radius: 12px;
+        }
+
+        .view-mode-btn {
+            padding: 6px 12px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            color: var(--outline-light);
+            transition: all 0.2s;
+        }
+
+        .view-mode-btn:hover {
+            background: #e5e3e0;
+        }
+
+        .view-mode-btn.active {
+            background: var(--card-bg);
+            color: var(--outline);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+
         .note-preview strong {
             font-weight: 800;
         }
@@ -1083,20 +1201,16 @@
                 <div class="section-header">
                     <div>
                         <div class="section-title">笔记内容</div>
-                        <div class="section-subtitle">支持 Markdown 语法</div>
+                        <div class="section-subtitle">支持 Markdown 语法，选中文本可添加格式</div>
+                    </div>
+                    <div class="view-mode-toggle">
+                        <button class="view-mode-btn active" data-mode="edit">✏️ 编辑</button>
+                        <button class="view-mode-btn" data-mode="split">🔄 分屏</button>
+                        <button class="view-mode-btn" data-mode="preview">�️ 预览</button>
                     </div>
                 </div>
 
-                <div class="note-toolbar hidden" id="noteToolbar">
-                    <button class="format-btn" data-action="bold">B</button>
-                    <button class="format-btn" data-action="italic">I</button>
-                    <button class="format-btn" data-action="strikethrough">S</button>
-                    <button class="format-btn" data-action="heading">H</button>
-                    <button class="format-btn" data-action="link">🔗</button>
-                    <button class="format-btn" data-action="code">{'<>'}</button>
-                </div>
-
-                <div class="note-container">
+                <div class="note-container" id="noteContainer">
                     <textarea class="note-content-input" id="noteContentInput"
                               placeholder="开始输入内容... 支持 Markdown 语法">{{ node.content }}</textarea>
                     <div class="note-preview hidden" id="notePreview"></div>
@@ -1138,6 +1252,21 @@
                 <button class="add-tag-btn" id="addTagBtn">+ 添加新标签</button>
             </div>
         </div>
+    </div>
+
+    <div class="floating-toolbar" id="floatingToolbar">
+        <button class="format-btn" data-action="bold" title="加粗">B</button>
+        <button class="format-btn" data-action="italic" title="斜体">I</button>
+        <button class="format-btn" data-action="underline" title="下划线">U</button>
+        <button class="format-btn" data-action="strikethrough" title="删除线">S</button>
+        <button class="format-btn separator"></button>
+        <button class="format-btn" data-action="h1" title="标题1">H1</button>
+        <button class="format-btn" data-action="h2" title="标题2">H2</button>
+        <button class="format-btn" data-action="h3" title="标题3">H3</button>
+        <button class="format-btn separator"></button>
+        <button class="format-btn" data-action="list" title="列表">•</button>
+        <button class="format-btn" data-action="link" title="链接">🔗</button>
+        <button class="format-btn" data-action="code" title="代码">{'<>'}</button>
     </div>
 
     <div class="modal" id="deleteModal">
@@ -1432,27 +1561,195 @@
             }
         }
 
+        function updatePreview() {
+            if (noteMode === 'split' || noteMode === 'preview') {
+                renderMarkdown();
+            }
+        }
+
         function switchNoteMode(mode) {
-            if (!noteContentInput || !notePreview || !noteToolbar) return;
+            if (!noteContentInput || !notePreview) return;
             
             noteMode = mode;
-            const viewEditBtn = document.getElementById('viewEditBtn');
-            const viewPreviewBtn = document.getElementById('viewPreviewBtn');
+            const noteContainer = document.getElementById('noteContainer');
+            const viewModeBtns = document.querySelectorAll('.view-mode-btn');
             
+            viewModeBtns.forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.mode === mode) {
+                    btn.classList.add('active');
+                }
+            });
+
+            if (noteContainer) {
+                noteContainer.classList.remove('note-split-container');
+            }
+            noteContentInput.classList.remove('hidden');
+            notePreview.classList.remove('hidden');
+
             if (mode === 'edit') {
+                if (noteContainer) {
+                    noteContainer.classList.remove('note-split-container');
+                }
                 noteContentInput.classList.remove('hidden');
                 notePreview.classList.add('hidden');
-                noteToolbar.classList.add('hidden');
-                if (viewEditBtn) viewEditBtn.classList.add('active');
-                if (viewPreviewBtn) viewPreviewBtn.classList.remove('active');
-            } else {
+            } else if (mode === 'split') {
+                if (noteContainer) {
+                    noteContainer.classList.add('note-split-container');
+                }
+                noteContentInput.classList.remove('hidden');
+                notePreview.classList.remove('hidden');
+                noteContentInput.classList.add('note-split-pane');
+                notePreview.classList.add('note-split-pane');
                 renderMarkdown();
+            } else if (mode === 'preview') {
+                if (noteContainer) {
+                    noteContainer.classList.remove('note-split-container');
+                }
                 noteContentInput.classList.add('hidden');
                 notePreview.classList.remove('hidden');
-                noteToolbar.classList.add('hidden');
-                if (viewEditBtn) viewEditBtn.classList.remove('active');
-                if (viewPreviewBtn) viewPreviewBtn.classList.add('active');
+                renderMarkdown();
             }
+        }
+
+        function getSelectionRange(textarea) {
+            return {
+                start: textarea.selectionStart,
+                end: textarea.selectionEnd
+            };
+        }
+
+        function setSelectionRange(textarea, start, end) {
+            textarea.focus();
+            textarea.setSelectionRange(start, end);
+        }
+
+        function insertFormat(textarea, before, after = '') {
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+            const selectedText = textarea.value.substring(start, end);
+            const newText = textarea.value.substring(0, start) + before + selectedText + after + textarea.value.substring(end);
+            
+            textarea.value = newText;
+            
+            if (selectedText) {
+                setSelectionRange(textarea, start + before.length, start + before.length + selectedText.length);
+            } else {
+                setSelectionRange(textarea, start + before.length, start + before.length);
+            }
+            
+            textarea.dispatchEvent(new Event('input'));
+        }
+
+        function applyFormat(action) {
+            if (!noteContentInput) return;
+            
+            const formats = {
+                bold: { before: '**', after: '**' },
+                italic: { before: '*', after: '*' },
+                underline: { before: '<u>', after: '</u>' },
+                strikethrough: { before: '~~', after: '~~' },
+                h1: { before: '# ', after: '' },
+                h2: { before: '## ', after: '' },
+                h3: { before: '### ', after: '' },
+                list: { before: '- ', after: '' },
+                link: { before: '[', after: '](url)' },
+                code: { before: '`', after: '`' }
+            };
+
+            const format = formats[action];
+            if (format) {
+                noteContentInput.focus();
+                insertFormat(noteContentInput, format.before, format.after);
+                hideFloatingToolbar();
+            }
+        }
+
+        function showFloatingToolbar() {
+            if (!noteContentInput || noteMode === 'preview') return;
+            
+            const selection = window.getSelection();
+            if (!selection.rangeCount) return;
+            
+            const range = selection.getRangeAt(0);
+            const selectedText = selection.toString().trim();
+            
+            if (!selectedText) {
+                hideFloatingToolbar();
+                return;
+            }
+
+            const textarea = noteContentInput;
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+            
+            if (start === end) {
+                hideFloatingToolbar();
+                return;
+            }
+
+            const toolbar = document.getElementById('floatingToolbar');
+            if (!toolbar) return;
+
+            const rect = textarea.getBoundingClientRect();
+            const startPos = getCaretCoordinates(textarea, start);
+            const endPos = getCaretCoordinates(textarea, end);
+            
+            const centerX = rect.left + (startPos.left + endPos.left) / 2;
+            const toolbarY = rect.top + Math.min(startPos.top, endPos.top) - 10;
+            
+            toolbar.style.left = `${centerX}px`;
+            toolbar.style.top = `${toolbarY}px`;
+            toolbar.style.transform = 'translate(-50%, -100%)';
+            toolbar.classList.add('show');
+        }
+
+        function hideFloatingToolbar() {
+            const toolbar = document.getElementById('floatingToolbar');
+            if (toolbar) {
+                toolbar.classList.remove('show');
+            }
+        }
+
+        function getCaretCoordinates(textarea, position) {
+            const mirror = document.createElement('div');
+            const computed = window.getComputedStyle(textarea);
+            
+            mirror.style.cssText = `
+                position: absolute;
+                visibility: hidden;
+                white-space: pre-wrap;
+                word-wrap: break-word;
+                overflow: hidden;
+                font-family: ${computed.fontFamily};
+                font-size: ${computed.fontSize};
+                line-height: ${computed.lineHeight};
+                padding: ${computed.padding};
+                border: ${computed.border};
+                width: ${textarea.offsetWidth}px;
+                max-height: none;
+            `;
+
+            const textBeforeCursor = textarea.value.substring(0, position);
+            const textAfterCursor = textarea.value.substring(position);
+            
+            mirror.textContent = textBeforeCursor;
+            
+            const marker = document.createElement('span');
+            marker.textContent = textAfterCursor || '|';
+            mirror.appendChild(marker);
+            
+            document.body.appendChild(mirror);
+            
+            const markerRect = marker.getBoundingClientRect();
+            const mirrorRect = mirror.getBoundingClientRect();
+            
+            document.body.removeChild(mirror);
+            
+            return {
+                left: markerRect.left - mirrorRect.left,
+                top: markerRect.top - mirrorRect.top
+            };
         }
 
         function init() {
@@ -1706,7 +2003,28 @@ ${krStrings}`;
 
         function bindEvents() {
             if (titleInput) titleInput.addEventListener('input', autoSave);
-            if (noteContentInput) noteContentInput.addEventListener('input', autoSave);
+            
+            if (noteContentInput) {
+                noteContentInput.addEventListener('input', () => {
+                    autoSave();
+                    updatePreview();
+                });
+                
+                noteContentInput.addEventListener('mouseup', () => {
+                    setTimeout(() => showFloatingToolbar(), 10);
+                });
+                
+                noteContentInput.addEventListener('keyup', (e) => {
+                    if (e.shiftKey || e.ctrlKey || e.metaKey) {
+                        setTimeout(() => showFloatingToolbar(), 10);
+                    }
+                });
+                
+                noteContentInput.addEventListener('blur', () => {
+                    setTimeout(() => hideFloatingToolbar(), 100);
+                });
+            }
+            
             if (objectiveInput) objectiveInput.addEventListener('input', autoSave);
             if (isCompletedCheckbox) isCompletedCheckbox.addEventListener('change', autoSave);
             if (dueDateInput) dueDateInput.addEventListener('change', autoSave);
@@ -1716,10 +2034,25 @@ ${krStrings}`;
             if (viewListBtn) viewListBtn.addEventListener('click', () => switchView('list'));
             if (viewGanttBtn) viewGanttBtn.addEventListener('click', () => switchView('gantt'));
 
-            const viewEditBtn = document.getElementById('viewEditBtn');
-            const viewPreviewBtn = document.getElementById('viewPreviewBtn');
-            if (viewEditBtn) viewEditBtn.addEventListener('click', () => switchNoteMode('edit'));
-            if (viewPreviewBtn) viewPreviewBtn.addEventListener('click', () => switchNoteMode('preview'));
+            const viewModeBtns = document.querySelectorAll('.view-mode-btn');
+            viewModeBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const mode = btn.dataset.mode;
+                    if (mode) switchNoteMode(mode);
+                });
+            });
+
+            const floatingToolbar = document.getElementById('floatingToolbar');
+            if (floatingToolbar) {
+                const formatBtns = floatingToolbar.querySelectorAll('.format-btn:not(.separator)');
+                formatBtns.forEach(btn => {
+                    btn.addEventListener('mousedown', (e) => {
+                        e.preventDefault();
+                        const action = btn.dataset.action;
+                        if (action) applyFormat(action);
+                    });
+                });
+            }
 
             if (addTaskBtn) {
                 addTaskBtn.addEventListener('click', () => {

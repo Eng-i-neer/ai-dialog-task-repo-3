@@ -275,6 +275,31 @@
             color: #e07070;
         }
 
+        /* type badge */
+        .type-badge {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 10px;
+            letter-spacing: 0.3px;
+            margin-bottom: 6px;
+        }
+
+        .type-badge.note {
+            background: var(--sky);
+            color: #4a6a8a;
+        }
+
+        .type-badge.task {
+            background: var(--mint);
+            color: #3a6a40;
+        }
+
+        .type-badge.okr {
+            background: var(--peach);
+            color: #6a5a3a;
+        }
+
         /* Hover actions overlay */
         .node-actions {
             position: absolute;
@@ -766,10 +791,18 @@
                     `<span class="tag">${escapeHtml(tag.name)}</span>`
                 ).join('');
 
+                let typeText = '';
+                if (node.node_type === 'note') typeText = '📝 笔记';
+                else if (node.node_type === 'task') typeText = '✅ 任务';
+                else if (node.node_type === 'okr') typeText = '🎯 OKR';
+
+                const typeBadge = `<div class="type-badge ${node.node_type}">${typeText}</div>`;
+
                 card.innerHTML = `
                     <div class="node-icon" style="background:${node.is_completed ? '' : bgColor}">
                         ${icon}
                     </div>
+                    ${typeBadge}
                     <div class="node-title">${escapeHtml(node.title)}</div>
                     <div class="tag-list">${tagsHtml}</div>
                     ${taskMeta}
