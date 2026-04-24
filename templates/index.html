@@ -180,7 +180,7 @@
         .node-card {
             background: var(--card-bg);
             border-radius: var(--radius-lg);
-            padding: 20px 12px 16px;
+            padding: 20px 12px 36px;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -275,7 +275,46 @@
             color: #e07070;
         }
 
+        /* Hover actions overlay */
+        .node-actions {
+            position: absolute;
+            bottom: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 4px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+            z-index: 5;
+            white-space: nowrap;
+        }
 
+        .node-card:hover .node-actions {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .action-btn {
+            padding: 5px 10px;
+            border-radius: 10px;
+            border: none;
+            font-size: 11px;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background 0.15s, transform 0.15s;
+            white-space: nowrap;
+            line-height: 1.2;
+        }
+
+        .action-btn:hover {
+            transform: scale(1.06);
+        }
+
+        .action-btn.edit   { background: var(--cream); color: var(--outline); }
+        .action-btn.toggle { background: var(--mint);  color: var(--outline); }
+        .action-btn.delete { background: var(--pink);  color: #9a5050; }
 
         /* ======== Empty State ======== */
         .empty-state {
