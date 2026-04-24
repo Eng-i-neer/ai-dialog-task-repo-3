@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ node.title }} - 任务清单</title>
+    <title>{{ node.title }} - 节点详情</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -95,6 +95,7 @@
 
         .type-pill.note { background: var(--sky); color: #4a6a8a; }
         .type-pill.task { background: var(--mint); color: #3a6a40; }
+        .type-pill.okr { background: var(--peach); color: #6a5a3a; }
 
         .page-title {
             font-size: 24px;
@@ -123,28 +124,80 @@
             font-weight: 600;
         }
 
-        /* ======== Task List Section ======== */
-        .task-list-section {
+        /* ======== Content Sections ======== */
+        .content-section {
             background: var(--card-bg);
             border-radius: var(--radius-lg);
             padding: 24px;
             box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+            margin-bottom: 24px;
         }
 
-        .task-list-header {
+        .section-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 16px;
+            margin-bottom: 20px;
         }
 
-        .task-list-title {
+        .section-title {
             font-size: 16px;
             font-weight: 700;
             color: var(--outline);
         }
 
-        /* ======== Task Items ======== */
+        .section-subtitle {
+            font-size: 12px;
+            color: var(--outline-light);
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
+        /* ======== OKR Specific Styles ======== */
+        .objective-section {
+            background: linear-gradient(135deg, var(--peach) 0%, #FFF3D6 100%);
+            border: 2px solid rgba(74, 74, 74, 0.1);
+        }
+
+        .objective-label {
+            font-size: 11px;
+            font-weight: 800;
+            color: #6a5a3a;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 12px;
+        }
+
+        .objective-input {
+            width: 100%;
+            font-size: 18px;
+            font-weight: 700;
+            border: none;
+            outline: none;
+            background: transparent;
+            color: #4a3a2a;
+            font-family: inherit;
+            padding: 0;
+            resize: none;
+            line-height: 1.5;
+            min-height: 50px;
+        }
+
+        .objective-input::placeholder { color: #a89878; }
+
+        .key-results-section .section-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .kr-count {
+            font-size: 12px;
+            color: var(--outline-light);
+            font-weight: 600;
+        }
+
+        /* ======== Task List Styles (for task and OKR KR) ======== */
         .task-list {
             display: flex;
             flex-direction: column;
@@ -302,6 +355,24 @@
             font-size: 18px;
             font-weight: 700;
         }
+
+        /* ======== Note Content Styles ======== */
+        .note-content-input {
+            width: 100%;
+            font-size: 15px;
+            font-weight: 600;
+            border: none;
+            outline: none;
+            background: transparent;
+            color: var(--outline);
+            font-family: inherit;
+            padding: 0;
+            resize: none;
+            line-height: 1.8;
+            min-height: 300px;
+        }
+
+        .note-content-input::placeholder { color: #c8c4be; }
 
         /* ======== Sidebar Controls ======== */
         .task-controls {
@@ -616,7 +687,10 @@
                 </a>
                 <span class="separator">/</span>
                 <span class="type-pill {{ node.node_type }}">
-                    {{ '📝 笔记' if node.node_type == 'note' else '✅ 任务' }}
+                    {% if node.node_type == 'note' %}📝 笔记
+                    {% elif node.node_type == 'task' %}✅ 任务
+                    {% elif node.node_type == 'okr' %}🎯 OKR
+                    {% else %}📝 节点{% endif %}
                 </span>
             </div>
             
@@ -629,47 +703,84 @@
 
             <div class="header-actions">
                 <button class="header-btn" id="backBtn">返回首页</button>
-                <button class="header-btn danger" id="deleteBtn">删除任务</button>
+                <button class="header-btn danger" id="deleteBtn">删除</button>
             </div>
         </div>
 
-        <!-- Task List Section (for tasks) -->
-        {% if node.node_type == 'task' %}
-        <div class="task-list-section">
-            <div class="task-list-header">
-                <span class="task-list-title">任务清单</span>
+        <!-- Content Sections based on node type -->
+        {% if node.node_type == 'okr' %}
+            <!-- OKR: Objective Section -->
+            <div class="content-section objective-section" id="objectiveSection">
+                <div class="objective-label">Objective · 目标</div>
+                <textarea class="objective-input" id="objectiveInput"
+                          placeholder="输入你的目标...">{% set parts = node.content.split('### Key Results') %}{{ parts[0].replace('### Objective（目标）', '').strip() }}</textarea>
             </div>
-            
-            <div class="task-list" id="taskList">
-                <!-- Task items will be rendered by JavaScript -->
+
+            <!-- OKR: Key Results Section -->
+            <div class="content-section key-results-section">
+                <div class="section-header">
+                    <div>
+                        <div class="section-title">
+                            Key Results · 关键结果
+                            <span class="kr-count" id="krCount">0</span>
+                        </div>
+                        <div class="section-subtitle">用于衡量目标实现的关键指标</div>
+                    </div>
+                </div>
+                
+                <div class="task-list" id="krList">
+                    <!-- Key Results will be rendered by JavaScript -->
+                </div>
+                
+                <button class="add-task-btn" id="addKrBtn">
+                    <span class="plus-icon">+</span>
+                    <span>添加关键结果</span>
+                </button>
             </div>
-            
-            <button class="add-task-btn" id="addTaskBtn">
-                <span class="plus-icon">+</span>
-                <span>添加新任务</span>
-            </button>
-        </div>
+
+        {% elif node.node_type == 'task' %}
+            <!-- Task: Task List Section -->
+            <div class="content-section">
+                <div class="section-header">
+                    <div>
+                        <div class="section-title">任务清单</div>
+                        <div class="section-subtitle">点击复选框标记完成</div>
+                    </div>
+                </div>
+                
+                <div class="task-list" id="taskList">
+                    <!-- Task items will be rendered by JavaScript -->
+                </div>
+                
+                <button class="add-task-btn" id="addTaskBtn">
+                    <span class="plus-icon">+</span>
+                    <span>添加新任务</span>
+                </button>
+            </div>
+
         {% else %}
-        <!-- Note Content Section (for notes) -->
-        <div class="task-list-section">
-            <div class="task-list-header">
-                <span class="task-list-title">笔记内容</span>
+            <!-- Note: Simple Content Section -->
+            <div class="content-section">
+                <div class="section-header">
+                    <div>
+                        <div class="section-title">笔记内容</div>
+                        <div class="section-subtitle">支持多行文本</div>
+                    </div>
+                </div>
+                <textarea class="note-content-input" id="noteContentInput"
+                          placeholder="开始输入内容...">{{ node.content }}</textarea>
             </div>
-            <textarea class="task-content-input" id="noteContentInput"
-                      placeholder="开始输入内容..."
-                      style="min-height: 300px; font-size: 15px; line-height: 1.8; width: 100%;">{{ node.content }}</textarea>
-        </div>
         {% endif %}
 
-        <!-- Task Controls -->
+        <!-- Task Controls (for task and okr) -->
+        {% if node.node_type == 'task' or node.node_type == 'okr' %}
         <div class="task-controls">
-            {% if node.node_type == 'task' %}
             <div class="control-section">
                 <div class="control-label">整体状态</div>
                 <div class="task-status-toggle">
                     <input type="checkbox" id="isCompleted"
                            {{ 'checked' if node.is_completed else '' }}>
-                    <label for="isCompleted">标记任务整体完成</label>
+                    <label for="isCompleted">标记{{ 'OKR' if node.node_type == 'okr' else '任务' }}整体完成</label>
                 </div>
             </div>
 
@@ -678,8 +789,11 @@
                 <input type="datetime-local" class="due-input" id="dueDate"
                        value="{{ node.due_date[:16] if node.due_date else '' }}">
             </div>
-            {% endif %}
+        </div>
+        {% endif %}
 
+        <!-- Tags Section (for all types) -->
+        <div class="task-controls">
             <div class="control-section">
                 <div class="control-label">标签</div>
                 <div class="tag-chips" id="tagsContainer">
@@ -704,7 +818,7 @@
                 <button class="modal-close" id="closeDeleteModal">&times;</button>
             </div>
             <p class="modal-body-text">
-                确定要删除这个{{ '笔记' if node.node_type == 'note' else '任务' }}吗？此操作无法撤销。
+                确定要删除这个{{ 'OKR' if node.node_type == 'okr' else ('任务' if node.node_type == 'task' else '笔记') }}吗？此操作无法撤销。
             </p>
             <div class="modal-actions">
                 <button class="modal-btn cancel" id="cancelDelete">取消</button>
@@ -720,7 +834,8 @@
                 <h3>新建标签</h3>
                 <button class="modal-close" id="closeTagModal">&times;</button>
             </div>
-            <input type="text" class="modal-input" id="newTagName" placeholder="输入标签名称">
+            <input type="text" class="modal-input" id="newTagName" placeholder="输入标签名称"
+                   style="width: 100%; padding: 12px; border: 2px solid #e0ddd8; border-radius: 12px; font-size: 14px; font-family: inherit; margin-bottom: 16px;">
             <div class="modal-actions">
                 <button class="modal-btn cancel" id="cancelTag">取消</button>
                 <button class="modal-btn primary" id="confirmTag">创建</button>
@@ -741,39 +856,96 @@
         const isCompletedCheckbox = document.getElementById('isCompleted');
         const dueDateInput = document.getElementById('dueDate');
         const noteContentInput = document.getElementById('noteContentInput');
+        
+        // Task/KR specific
         const taskList = document.getElementById('taskList');
+        const krList = document.getElementById('krList');
         const addTaskBtn = document.getElementById('addTaskBtn');
+        const addKrBtn = document.getElementById('addKrBtn');
+        const objectiveInput = document.getElementById('objectiveInput');
+        const krCount = document.getElementById('krCount');
 
-        // Task Items Data
+        // Task/KR Items Data
         let taskItems = [];
+        let krItems = [];
 
         // Current State
         let currentTagIds = [{% for tag in node.tags %}{{ tag.id }}{% if not loop.last %},{% endif %}{% endfor %}];
 
-        // Initialize
-        function init() {
-            if (nodeType === 'task') {
-                initTaskItems();
+        // Parse OKR content
+        function parseOkrContent(content) {
+            const parts = content.split('### Key Results');
+            const objective = parts[0].replace('### Objective（目标）', '').trim();
+            
+            let krs = [];
+            if (parts.length > 1) {
+                const krSection = parts[1].replace('（关键结果）', '').trim();
+                const lines = krSection.split('\n');
+                krs = lines.filter(line => line.trim()).map((line, index) => {
+                    let content = line.trim();
+                    let completed = false;
+                    
+                    if (content.startsWith('1.') || content.startsWith('2.') || content.startsWith('3.') || 
+                        content.startsWith('4.') || content.startsWith('5.') || content.startsWith('6.')) {
+                        content = content.substring(3).trim();
+                    }
+                    
+                    if (content.startsWith('[x]') || content.startsWith('[X]')) {
+                        completed = true;
+                        content = content.substring(3).trim();
+                    } else if (content.startsWith('[ ]')) {
+                        content = content.substring(3).trim();
+                    }
+                    
+                    return {
+                        id: Date.now() + index,
+                        content: content,
+                        completed: completed
+                    };
+                });
             }
-            bindEvents();
+            
+            return { objective, krs };
         }
 
-        // Initialize task items from content
-        function initTaskItems() {
-            const rawContent = `{{ node.content|replace('\n', '\\n')|replace('"', '\\"') }}`;
-            
-            if (rawContent && rawContent.trim()) {
-                const lines = rawContent.split('\n');
-                taskItems = lines.filter(line => line.trim()).map((line, index) => ({
-                    id: Date.now() + index,
-                    content: line.trim(),
-                    completed: false
-                }));
-            } else {
-                taskItems = [];
+        // Parse Task content
+        function parseTaskContent(content) {
+            if (!content || !content.trim()) {
+                return [];
             }
             
-            renderTaskList();
+            const lines = content.split('\n');
+            return lines.filter(line => line.trim()).map((line, index) => {
+                let content = line.trim();
+                let completed = false;
+                
+                if (content.startsWith('[x]') || content.startsWith('[X]')) {
+                    completed = true;
+                    content = content.substring(3).trim();
+                } else if (content.startsWith('[ ]')) {
+                    content = content.substring(3).trim();
+                }
+                
+                return {
+                    id: Date.now() + index,
+                    content: content,
+                    completed: completed
+                };
+            });
+        }
+
+        // Initialize
+        function init() {
+            if (nodeType === 'okr') {
+                const okrData = parseOkrContent(`{{ node.content|replace('\n', '\\n')|replace('"', '\\"') }}`);
+                krItems = okrData.krs;
+                renderKrList();
+                updateKrCount();
+            } else if (nodeType === 'task') {
+                taskItems = parseTaskContent(`{{ node.content|replace('\n', '\\n')|replace('"', '\\"') }}`);
+                renderTaskList();
+            }
+            bindEvents();
         }
 
         // Render task list
@@ -811,18 +983,67 @@
                 taskList.appendChild(taskItem);
             });
 
-            bindTaskListEvents();
+            bindTaskListEvents('task');
+        }
+
+        // Render KR list
+        function renderKrList() {
+            if (!krList) return;
+
+            if (krItems.length === 0) {
+                krList.innerHTML = '<div class="empty-hint">暂无关键结果，点击下方按钮添加</div>';
+                return;
+            }
+
+            krList.innerHTML = '';
+            krItems.forEach((kr, index) => {
+                const krItem = document.createElement('div');
+                krItem.className = `task-item${kr.completed ? ' completed' : ''}`;
+                krItem.dataset.krId = kr.id;
+                
+                krItem.innerHTML = `
+                    <div class="task-checkbox-container">
+                        <input type="checkbox" class="task-checkbox" 
+                               ${kr.completed ? 'checked' : ''}
+                               data-index="${index}">
+                    </div>
+                    <div class="task-content">
+                        <textarea class="task-content-input" 
+                                  placeholder="输入关键结果..."
+                                  data-index="${index}"
+                                  rows="1">${kr.content}</textarea>
+                    </div>
+                    <button class="task-delete-btn" data-index="${index}">
+                        删除
+                    </button>
+                `;
+                
+                krList.appendChild(krItem);
+            });
+
+            bindTaskListEvents('kr');
+            updateKrCount();
+        }
+
+        // Update KR count
+        function updateKrCount() {
+            if (!krCount) return;
+            const completed = krItems.filter(kr => kr.completed).length;
+            krCount.textContent = `(${completed}/${krItems.length})`;
         }
 
         // Bind task list events
-        function bindTaskListEvents() {
-            if (!taskList) return;
+        function bindTaskListEvents(type) {
+            const list = type === 'kr' ? krList : taskList;
+            const items = type === 'kr' ? krItems : taskItems;
+            
+            if (!list) return;
 
             // Checkbox events
-            document.querySelectorAll('.task-checkbox').forEach(checkbox => {
+            document.querySelectorAll(`.task-list .task-checkbox`).forEach(checkbox => {
                 checkbox.addEventListener('change', (e) => {
                     const index = parseInt(e.target.dataset.index);
-                    taskItems[index].completed = e.target.checked;
+                    items[index].completed = e.target.checked;
                     
                     const taskItem = e.target.closest('.task-item');
                     if (e.target.checked) {
@@ -831,35 +1052,38 @@
                         taskItem.classList.remove('completed');
                     }
                     
+                    if (type === 'kr') updateKrCount();
                     autoSave();
                 });
             });
 
             // Task content input events
-            document.querySelectorAll('.task-content-input').forEach(input => {
+            document.querySelectorAll(`.task-list .task-content-input`).forEach(input => {
                 input.addEventListener('input', (e) => {
                     const index = parseInt(e.target.dataset.index);
-                    taskItems[index].content = e.target.value;
+                    items[index].content = e.target.value;
                     autoSave();
                 });
                 
-                // Auto adjust height
                 input.addEventListener('input', (e) => {
                     e.target.style.height = 'auto';
                     e.target.style.height = (e.target.scrollHeight) + 'px';
                 });
                 
-                // Initial height adjustment
                 input.style.height = 'auto';
                 input.style.height = (input.scrollHeight) + 'px';
             });
 
             // Delete button events
-            document.querySelectorAll('.task-delete-btn').forEach(btn => {
+            document.querySelectorAll(`.task-list .task-delete-btn`).forEach(btn => {
                 btn.addEventListener('click', (e) => {
                     const index = parseInt(e.target.dataset.index);
-                    taskItems.splice(index, 1);
-                    renderTaskList();
+                    items.splice(index, 1);
+                    if (type === 'kr') {
+                        renderKrList();
+                    } else {
+                        renderTaskList();
+                    }
                     autoSave();
                 });
             });
@@ -874,10 +1098,34 @@
                 saveIndicator.innerHTML = '<span>✓</span><span>已保存</span>';
             }
             
-            // Hide after 2 seconds
             setTimeout(() => {
                 saveIndicator.classList.remove('show');
             }, 2000);
+        }
+
+        // Build content to save
+        function buildContent() {
+            if (nodeType === 'okr') {
+                const objective = objectiveInput ? objectiveInput.value.trim() : '';
+                const krStrings = krItems.map(kr => {
+                    const checkbox = kr.completed ? '[x]' : '[ ]';
+                    return `${checkbox} ${kr.content}`;
+                }).join('\n');
+                
+                return `### Objective（目标）
+${objective}
+
+### Key Results（关键结果）
+${krStrings}`;
+            } else if (nodeType === 'task') {
+                return taskItems.map(task => {
+                    const checkbox = task.completed ? '[x]' : '[ ]';
+                    return `${checkbox} ${task.content}`;
+                }).join('\n');
+            } else if (noteContentInput) {
+                return noteContentInput.value;
+            }
+            return '';
         }
 
         // Auto save
@@ -892,19 +1140,11 @@
             if (isSaving) return;
             isSaving = true;
 
-            // Build content to save
-            let contentToSave = '';
-            if (nodeType === 'task') {
-                contentToSave = taskItems.map(t => t.content).join('\n');
-            } else if (noteContentInput) {
-                contentToSave = noteContentInput.value;
-            }
-
             const data = {
                 title: titleInput.value,
-                content: contentToSave,
+                content: buildContent(),
                 tag_ids: currentTagIds,
-                related_ids: []  // Keeping this for compatibility
+                related_ids: []
             };
 
             if (isCompletedCheckbox) data.is_completed = isCompletedCheckbox.checked;
@@ -926,16 +1166,10 @@
 
         // Bind general events
         function bindEvents() {
-            // Title input
             if (titleInput) titleInput.addEventListener('input', autoSave);
-            
-            // Note content input
             if (noteContentInput) noteContentInput.addEventListener('input', autoSave);
-            
-            // Task status checkbox
+            if (objectiveInput) objectiveInput.addEventListener('input', autoSave);
             if (isCompletedCheckbox) isCompletedCheckbox.addEventListener('change', autoSave);
-            
-            // Due date input
             if (dueDateInput) dueDateInput.addEventListener('change', autoSave);
 
             // Add task button
@@ -947,10 +1181,30 @@
                         completed: false
                     });
                     renderTaskList();
+                    autoSave();
                     
-                    // Focus on the new task input
                     setTimeout(() => {
-                        const newInputs = document.querySelectorAll('.task-content-input');
+                        const newInputs = document.querySelectorAll('.task-list .task-content-input');
+                        if (newInputs.length > 0) {
+                            newInputs[newInputs.length - 1].focus();
+                        }
+                    }, 100);
+                });
+            }
+
+            // Add KR button
+            if (addKrBtn) {
+                addKrBtn.addEventListener('click', () => {
+                    krItems.push({
+                        id: Date.now(),
+                        content: '',
+                        completed: false
+                    });
+                    renderKrList();
+                    autoSave();
+                    
+                    setTimeout(() => {
+                        const newInputs = document.querySelectorAll('.task-list .task-content-input');
                         if (newInputs.length > 0) {
                             newInputs[newInputs.length - 1].focus();
                         }
@@ -1054,14 +1308,12 @@
                 });
             }
 
-            // Enter key for tag input
             if (newTagName) {
                 newTagName.addEventListener('keypress', (e) => {
                     if (e.key === 'Enter') confirmTag.click();
                 });
             }
 
-            // Modal backdrop clicks
             if (deleteModal) {
                 deleteModal.addEventListener('click', (e) => {
                     if (e.target === deleteModal) deleteModal.classList.remove('show');
@@ -1074,7 +1326,6 @@
                 });
             }
 
-            // Tab key support for note content
             if (noteContentInput) {
                 noteContentInput.addEventListener('keydown', (e) => {
                     if (e.key === 'Tab') {
@@ -1089,7 +1340,6 @@
             }
         }
 
-        // Initialize
         init();
     </script>
 </body>

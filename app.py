@@ -134,10 +134,22 @@ def create_node():
     if not data or 'title' not in data:
         return jsonify({'error': 'Title is required'}), 400
     
+    node_type = data.get('node_type', 'note')
+    
+    # OKR默认模板内容
+    default_okr_content = '''### Objective（目标）
+请输入你的目标描述
+
+### Key Results（关键结果）
+1. [ ] 关键结果 1（例如：完成项目文档的80%）
+2. [ ] 关键结果 2（例如：代码覆盖率达到90%）
+3. [ ] 关键结果 3（例如：用户满意度提升10%）
+'''
+    
     node = Node(
         title=data['title'],
-        content=data.get('content', ''),
-        node_type=data.get('node_type', 'note')
+        content=data.get('content', default_okr_content if node_type == 'okr' else ''),
+        node_type=node_type
     )
     
     if node.node_type == 'task':

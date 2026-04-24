@@ -543,6 +543,7 @@
                 <option value="">全部类型</option>
                 <option value="note">笔记</option>
                 <option value="task">任务</option>
+                <option value="okr">OKR</option>
             </select>
             <select class="filter-chip" id="tagFilter">
                 <option value="">全部标签</option>
@@ -572,6 +573,7 @@
                     <select id="nodeType">
                         <option value="note">📝 笔记</option>
                         <option value="task">✅ 任务</option>
+                        <option value="okr">🎯 OKR</option>
                     </select>
                 </div>
 
@@ -622,11 +624,13 @@
 
         const nodeIcons = {
             note: ['📝', '📒', '📋', '📎', '🗒️', '✏️'],
-            task: ['✅', '📌', '🎯', '⭐', '🔔', '📍']
+            task: ['✅', '📌', '🎯', '⭐', '🔔', '📍'],
+            okr: ['🎯', '🚀', '💫', '🌟', '🏆', '📈']
         };
         const cardColors = {
             note: ['#C4DFF6', '#DDD0F0', '#FDDCBD', '#C4DFF6', '#F5D0D0'],
-            task: ['#C8E6CA', '#FFF3D6', '#FDDCBD', '#DDD0F0', '#C4DFF6']
+            task: ['#C8E6CA', '#FFF3D6', '#FDDCBD', '#DDD0F0', '#C4DFF6'],
+            okr: ['#FDDCBD', '#F5D0D0', '#DDD0F0', '#FFF3D6', '#C8E6CA']
         };
 
         function getStableRandom(id, arrayLen) {
