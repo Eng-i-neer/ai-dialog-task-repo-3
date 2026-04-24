@@ -1668,22 +1668,17 @@
         function showFloatingToolbar() {
             if (!noteContentInput || noteMode === 'preview') return;
             
-            const selection = window.getSelection();
-            if (!selection.rangeCount) return;
-            
-            const range = selection.getRangeAt(0);
-            const selectedText = selection.toString().trim();
-            
-            if (!selectedText) {
-                hideFloatingToolbar();
-                return;
-            }
-
             const textarea = noteContentInput;
             const start = textarea.selectionStart;
             const end = textarea.selectionEnd;
             
             if (start === end) {
+                hideFloatingToolbar();
+                return;
+            }
+
+            const selectedText = textarea.value.substring(start, end).trim();
+            if (!selectedText) {
                 hideFloatingToolbar();
                 return;
             }
@@ -1695,12 +1690,45 @@
             const startPos = getCaretCoordinates(textarea, start);
             const endPos = getCaretCoordinates(textarea, end);
             
-            const centerX = rect.left + (startPos.left + endPos.left) / 2;
-            const toolbarY = rect.top + Math.min(startPos.top, endPos.top) - 10;
+            const selectionTop = rect.top + Math.min(startPos.top, endPos.top);
+            const selectionLeft = rect.left + Math.min(startPos.left, endPos.left);
+            const selectionRight = rect.left + Math.max(startPos.left, endPos.left);
+            const selectionCenterX = (selectionLeft + selectionRight) / 2;
             
-            toolbar.style.left = `${centerX}px`;
-            toolbar.style.top = `${toolbarY}px`;
-            toolbar.style.transform = 'translate(-50%, -100%)';
+            let toolbarX = selectionCenterX;
+            let toolbarY = selectionTop - 10;
+            
+            toolbar.style.left = '0px';
+            toolbar.style.top = '0px';
+            toolbar.style.transform = 'none';
+            toolbar.classList.add('show');
+            
+            const toolbarRect = toolbar.getBoundingClientRect();
+            const toolbarWidth = toolbarRect.width;
+            const toolbarHeight = toolbarRect.height;
+            
+            let finalLeft = toolbarX - toolbarWidth / 2;
+            let finalTop = toolbarY - toolbarHeight - 8;
+            
+            const viewportWidth = window.innerWidth;
+            const viewportHeight = window.innerHeight;
+            
+            if (finalLeft < 8) finalLeft = 8;
+            if (finalLeft + toolbarWidth > viewportWidth - 8) {
+                finalLeft = viewportWidth - toolbarWidth - 8;
+            }
+            
+            if (finalTop < 8) {
+                finalTop = selectionTop + Math.max(startPos.top, endPos.top) + 8;
+            }
+            
+            if (finalTop + toolbarHeight > viewportHeight - 8) {
+                finalTop = viewportHeight - toolbarHeight - 8;
+            }
+            
+            toolbar.style.left = `${finalLeft}px`;
+            toolbar.style.top = `${finalTop}px`;
+            toolbar.style.transform = 'none';
             toolbar.classList.add('show');
         }
 
@@ -2010,20 +2038,52 @@ ${krStrings}`;
                     updatePreview();
                 });
                 
-                noteContentInput.addEventListener('mouseup', () => {
+                noteContentInput.addEventListener('mouseup', (e) => {
                     setTimeout(() => showFloatingToolbar(), 10);
                 });
                 
                 noteContentInput.addEventListener('keyup', (e) => {
-                    if (e.shiftKey || e.ctrlKey || e.metaKey) {
+                    if (e.key === 'Shift' || e.key === 'ArrowLeft' || e.key === 'ArrowRight' || 
+                        e.key === 'ArrowUp' || e.key === 'ArrowDown' ||
+                        e.shiftKey || e.ctrlKey || e.metaKey) {
                         setTimeout(() => showFloatingToolbar(), 10);
                     }
                 });
                 
-                noteContentInput.addEventListener('blur', () => {
-                    setTimeout(() => hideFloatingToolbar(), 100);
+                noteContentInput.addEventListener('mousedown', (e) => {
+                    setTimeout(() => {
+                        const start = noteContentInput.selectionStart;
+                        const end = noteContentInput.selectionEnd;
+                        if (start === end) {
+                            hideFloatingToolbar();
+                        }
+                    }, 10);
+                });
+                
+                noteContentInput.addEventListener('click', (e) => {
+                    setTimeout(() => {
+                        const start = noteContentInput.selectionStart;
+                        const end = noteContentInput.selectionEnd;
+                        if (start === end) {
+                            hideFloatingToolbar();
+                        }
+                    }, 10);
                 });
             }
+            
+            document.addEventListener('mousedown', (e) => {
+                const toolbar = document.getElementById('floatingToolbar');
+                const textarea = document.getElementById('noteContentInput');
+                
+                if (toolbar && toolbar.classList.contains('show')) {
+                    const clickedOnToolbar = toolbar.contains(e.target);
+                    const clickedOnTextarea = textarea && textarea.contains(e.target);
+                    
+                    if (!clickedOnToolbar && !clickedOnTextarea) {
+                        hideFloatingToolbar();
+                    }
+                }
+            });
             
             if (objectiveInput) objectiveInput.addEventListener('input', autoSave);
             if (isCompletedCheckbox) isCompletedCheckbox.addEventListener('change', autoSave);
@@ -2048,6 +2108,7 @@ ${krStrings}`;
                 formatBtns.forEach(btn => {
                     btn.addEventListener('mousedown', (e) => {
                         e.preventDefault();
+                        e.stopPropagation();
                         const action = btn.dataset.action;
                         if (action) applyFormat(action);
                     });
