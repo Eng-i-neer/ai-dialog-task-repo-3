@@ -275,54 +275,7 @@
             color: #e07070;
         }
 
-        /* 卡片内容区域 - 为底部按钮留出空间 */
-        .node-card {
-            padding-bottom: 40px;
-        }
 
-        /* Hover actions overlay */
-        .node-actions {
-            position: absolute;
-            bottom: 8px;
-            left: 50%;
-            transform: translateX(-50%);
-            display: flex;
-            gap: 4px;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.25s ease;
-            z-index: 10;
-            background: rgba(255, 255, 255, 0.95);
-            padding: 6px 8px;
-            border-radius: 12px;
-            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
-        }
-
-        .node-card:hover .node-actions {
-            opacity: 1;
-            pointer-events: auto;
-        }
-
-        .action-btn {
-            padding: 4px 10px;
-            border-radius: 10px;
-            border: none;
-            font-size: 11px;
-            font-weight: 700;
-            font-family: inherit;
-            cursor: pointer;
-            transition: background 0.15s, transform 0.15s;
-            position: relative;
-            z-index: 15;
-        }
-
-        .action-btn:hover {
-            transform: scale(1.06);
-        }
-
-        .action-btn.edit   { background: var(--cream); color: var(--outline); }
-        .action-btn.toggle { background: var(--mint);  color: var(--outline); }
-        .action-btn.delete { background: var(--pink);  color: #9a5050; }
 
         /* ======== Empty State ======== */
         .empty-state {
