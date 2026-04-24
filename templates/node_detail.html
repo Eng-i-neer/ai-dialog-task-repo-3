@@ -686,9 +686,6 @@
             gap: 2px;
             z-index: 99999;
             border: 2px solid #e0ddd8;
-            left: 50%;
-            bottom: 24px;
-            transform: translateX(-50%);
         }
 
         .floating-toolbar.show {
@@ -1646,19 +1643,83 @@
             }
         }
 
+        function getTextareaSelectionRect(textarea) {
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+            
+            if (start === end) return null;
+            
+            const computed = window.getComputedStyle(textarea);
+            const mirror = document.createElement('div');
+            
+            mirror.style.cssText = `
+                position: absolute;
+                visibility: hidden;
+                white-space: pre-wrap;
+                word-wrap: break-word;
+                overflow-wrap: break-word;
+                font-family: ${computed.fontFamily};
+                font-size: ${computed.fontSize};
+                line-height: ${computed.lineHeight};
+                padding: ${computed.padding};
+                border: ${computed.border};
+                width: ${textarea.clientWidth}px;
+                max-height: none;
+                box-sizing: border-box;
+                overflow: hidden;
+            `;
+
+            const textBefore = textarea.value.substring(0, start);
+            const textSelection = textarea.value.substring(start, end);
+            const textAfter = textarea.value.substring(end);
+            
+            mirror.textContent = textBefore;
+            
+            const startMarker = document.createElement('span');
+            startMarker.textContent = textSelection || '|';
+            startMarker.style.display = 'inline';
+            startMarker.id = 'start-marker-temp';
+            mirror.appendChild(startMarker);
+            
+            document.body.appendChild(mirror);
+            
+            const textareaRect = textarea.getBoundingClientRect();
+            const markerRect = startMarker.getBoundingClientRect();
+            const mirrorRect = mirror.getBoundingClientRect();
+            
+            document.body.removeChild(mirror);
+            
+            const scrollTop = textarea.scrollTop;
+            
+            const relativeTop = markerRect.top - mirrorRect.top - scrollTop;
+            
+            const selectionStartX = textareaRect.left + (startMarker.offsetLeft || 0);
+            const selectionStartY = textareaRect.top + relativeTop;
+            const selectionWidth = markerRect.width || 100;
+            const selectionHeight = markerRect.height || parseInt(computed.lineHeight) || 20;
+            
+            return {
+                top: selectionStartY,
+                left: selectionStartX,
+                right: selectionStartX + selectionWidth,
+                bottom: selectionStartY + selectionHeight,
+                width: selectionWidth,
+                height: selectionHeight
+            };
+        }
+
         function showFloatingToolbar() {
             if (!noteContentInput || noteMode === 'preview') return;
             
-            const textarea = noteContentInput;
-            const start = textarea.selectionStart;
-            const end = textarea.selectionEnd;
+            const start = noteContentInput.selectionStart;
+            const end = noteContentInput.selectionEnd;
             
             if (start === end) {
                 hideFloatingToolbar();
                 return;
             }
 
-            const selectedText = textarea.value.substring(start, end).trim();
+            const selectedText = noteContentInput.value.substring(start, end).trim();
             if (!selectedText) {
                 hideFloatingToolbar();
                 return;
@@ -1667,7 +1728,44 @@
             const toolbar = document.getElementById('floatingToolbar');
             if (!toolbar) return;
 
-            toolbar.style.display = 'flex';
+            const selectionRect = getTextareaSelectionRect(noteContentInput);
+            if (!selectionRect) {
+                hideFloatingToolbar();
+                return;
+            }
+
+            toolbar.style.display = 'block';
+            toolbar.style.visibility = 'hidden';
+            
+            const toolbarRect = toolbar.getBoundingClientRect();
+            
+            const viewportWidth = window.innerWidth;
+            const viewportHeight = window.innerHeight;
+            const padding = 16;
+            
+            const selectionCenterX = (selectionRect.left + selectionRect.right) / 2;
+            
+            let finalLeft = selectionCenterX - toolbarRect.width / 2;
+            let finalTop = selectionRect.top - toolbarRect.height - 12;
+            
+            if (finalLeft < padding) {
+                finalLeft = padding;
+            }
+            if (finalLeft + toolbarRect.width > viewportWidth - padding) {
+                finalLeft = viewportWidth - toolbarRect.width - padding;
+            }
+            
+            if (finalTop < padding) {
+                finalTop = selectionRect.bottom + 12;
+            }
+            
+            if (finalTop + toolbarRect.height > viewportHeight - padding) {
+                finalTop = viewportHeight - toolbarRect.height - padding;
+            }
+            
+            toolbar.style.left = `${finalLeft}px`;
+            toolbar.style.top = `${finalTop}px`;
+            toolbar.style.visibility = 'visible';
             toolbar.classList.add('show');
         }
 
@@ -1676,6 +1774,13 @@
             if (toolbar) {
                 toolbar.style.display = 'none';
                 toolbar.classList.remove('show');
+            }
+        }
+
+        function updateToolbarPosition() {
+            const toolbar = document.getElementById('floatingToolbar');
+            if (toolbar && toolbar.classList.contains('show')) {
+                showFloatingToolbar();
             }
         }
 
@@ -1959,22 +2064,26 @@ ${krStrings}`;
                     updatePreview();
                 });
                 
-                noteContentInput.addEventListener('mouseup', () => {
-                    setTimeout(() => checkSelection(), 50);
+                noteContentInput.addEventListener('mouseup', (e) => {
+                    setTimeout(() => checkSelection(), 10);
                 });
                 
-                noteContentInput.addEventListener('keyup', () => {
-                    setTimeout(() => checkSelection(), 50);
+                noteContentInput.addEventListener('keyup', (e) => {
+                    setTimeout(() => checkSelection(), 10);
                 });
                 
-                noteContentInput.addEventListener('mousedown', () => {
-                    hideFloatingToolbar();
+                noteContentInput.addEventListener('mousedown', (e) => {
+                    setTimeout(() => {
+                        const start = noteContentInput.selectionStart;
+                        const end = noteContentInput.selectionEnd;
+                        if (start === end) {
+                            hideFloatingToolbar();
+                        }
+                    }, 50);
                 });
                 
-                noteContentInput.addEventListener('keydown', (e) => {
-                    if (e.key === 'Escape') {
-                        hideFloatingToolbar();
-                    }
+                noteContentInput.addEventListener('scroll', () => {
+                    updateToolbarPosition();
                 });
             }
             
@@ -1997,6 +2106,14 @@ ${krStrings}`;
                     hideFloatingToolbar();
                 }
             });
+            
+            window.addEventListener('resize', () => {
+                updateToolbarPosition();
+            });
+            
+            window.addEventListener('scroll', () => {
+                updateToolbarPosition();
+            }, true);
             
             if (objectiveInput) objectiveInput.addEventListener('input', autoSave);
             if (isCompletedCheckbox) isCompletedCheckbox.addEventListener('change', autoSave);
