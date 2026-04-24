@@ -250,6 +250,7 @@
             flex-wrap: wrap;
             gap: 3px;
             justify-content: center;
+            margin-bottom: 8px;
         }
 
         .tag {
@@ -274,6 +275,11 @@
             color: #e07070;
         }
 
+        /* 卡片内容区域 - 为底部按钮留出空间 */
+        .node-card {
+            padding-bottom: 40px;
+        }
+
         /* Hover actions overlay */
         .node-actions {
             position: absolute;
@@ -285,7 +291,11 @@
             opacity: 0;
             pointer-events: none;
             transition: opacity 0.25s ease;
-            z-index: 5;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 6px 8px;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
         }
 
         .node-card:hover .node-actions {
@@ -302,6 +312,8 @@
             font-family: inherit;
             cursor: pointer;
             transition: background 0.15s, transform 0.15s;
+            position: relative;
+            z-index: 15;
         }
 
         .action-btn:hover {
