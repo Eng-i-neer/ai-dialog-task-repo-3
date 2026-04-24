@@ -1308,6 +1308,9 @@
                 return;
             }
 
+            const timelineStartDate = new Date(dates[0].dateStr);
+            const timelineEndDate = new Date(dates[dates.length - 1].dateStr);
+
             let html = `
                 <div class="gantt-header">
                     <div class="gantt-title-col">关键结果</div>
@@ -1322,10 +1325,51 @@
             `;
 
             krsWithDates.forEach((kr, index) => {
-                const startIdx = dates.findIndex(d => d.dateStr === kr.startDate);
-                const endIdx = dates.findIndex(d => d.dateStr === kr.endDate);
-                
-                if (startIdx === -1 || endIdx === -1) return;
+                const krStartDate = new Date(kr.startDate);
+                const krEndDate = new Date(kr.endDate);
+
+                if (krEndDate < timelineStartDate || krStartDate > timelineEndDate) {
+                    return;
+                }
+
+                let startIdx = dates.findIndex(d => d.dateStr === kr.startDate);
+                let endIdx = dates.findIndex(d => d.dateStr === kr.endDate);
+
+                if (startIdx === -1) {
+                    if (krStartDate < timelineStartDate) {
+                        startIdx = 0;
+                    } else {
+                        for (let i = 0; i < dates.length; i++) {
+                            const currentDate = new Date(dates[i].dateStr);
+                            if (currentDate >= krStartDate) {
+                                startIdx = i;
+                                break;
+                            }
+                        }
+                        if (startIdx === -1) startIdx = 0;
+                    }
+                }
+
+                if (endIdx === -1) {
+                    if (krEndDate > timelineEndDate) {
+                        endIdx = dates.length - 1;
+                    } else {
+                        for (let i = dates.length - 1; i >= 0; i--) {
+                            const currentDate = new Date(dates[i].dateStr);
+                            if (currentDate <= krEndDate) {
+                                endIdx = i;
+                                break;
+                            }
+                        }
+                        if (endIdx === -1) endIdx = dates.length - 1;
+                    }
+                }
+
+                if (startIdx > endIdx) {
+                    const temp = startIdx;
+                    startIdx = endIdx;
+                    endIdx = temp;
+                }
                 
                 const startPercent = (startIdx / dates.length) * 100;
                 const widthPercent = ((endIdx - startIdx + 1) / dates.length) * 100;
