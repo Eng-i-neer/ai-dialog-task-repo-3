@@ -1686,50 +1686,40 @@
             const toolbar = document.getElementById('floatingToolbar');
             if (!toolbar) return;
 
-            const rect = textarea.getBoundingClientRect();
-            const startPos = getCaretCoordinates(textarea, start);
-            const endPos = getCaretCoordinates(textarea, end);
-            
-            const selectionTop = rect.top + Math.min(startPos.top, endPos.top);
-            const selectionLeft = rect.left + Math.min(startPos.left, endPos.left);
-            const selectionRight = rect.left + Math.max(startPos.left, endPos.left);
-            const selectionCenterX = (selectionLeft + selectionRight) / 2;
-            
-            let toolbarX = selectionCenterX;
-            let toolbarY = selectionTop - 10;
-            
+            toolbar.classList.remove('show');
             toolbar.style.left = '0px';
             toolbar.style.top = '0px';
             toolbar.style.transform = 'none';
+            
             toolbar.classList.add('show');
             
-            const toolbarRect = toolbar.getBoundingClientRect();
-            const toolbarWidth = toolbarRect.width;
-            const toolbarHeight = toolbarRect.height;
-            
-            let finalLeft = toolbarX - toolbarWidth / 2;
-            let finalTop = toolbarY - toolbarHeight - 8;
-            
-            const viewportWidth = window.innerWidth;
-            const viewportHeight = window.innerHeight;
-            
-            if (finalLeft < 8) finalLeft = 8;
-            if (finalLeft + toolbarWidth > viewportWidth - 8) {
-                finalLeft = viewportWidth - toolbarWidth - 8;
-            }
-            
-            if (finalTop < 8) {
-                finalTop = selectionTop + Math.max(startPos.top, endPos.top) + 8;
-            }
-            
-            if (finalTop + toolbarHeight > viewportHeight - 8) {
-                finalTop = viewportHeight - toolbarHeight - 8;
-            }
-            
-            toolbar.style.left = `${finalLeft}px`;
-            toolbar.style.top = `${finalTop}px`;
-            toolbar.style.transform = 'none';
-            toolbar.classList.add('show');
+            requestAnimationFrame(() => {
+                const rect = textarea.getBoundingClientRect();
+                const toolbarRect = toolbar.getBoundingClientRect();
+                
+                let finalLeft = rect.left + (rect.width - toolbarRect.width) / 2;
+                let finalTop = rect.top - toolbarRect.height - 12;
+                
+                const viewportWidth = window.innerWidth;
+                const viewportHeight = window.innerHeight;
+                
+                if (finalLeft < 16) finalLeft = 16;
+                if (finalLeft + toolbarRect.width > viewportWidth - 16) {
+                    finalLeft = viewportWidth - toolbarRect.width - 16;
+                }
+                
+                if (finalTop < 16) {
+                    finalTop = rect.bottom + 12;
+                }
+                
+                if (finalTop + toolbarRect.height > viewportHeight - 16) {
+                    finalTop = viewportHeight - toolbarRect.height - 16;
+                }
+                
+                toolbar.style.left = `${finalLeft}px`;
+                toolbar.style.top = `${finalTop}px`;
+                toolbar.classList.add('show');
+            });
         }
 
         function hideFloatingToolbar() {
@@ -1739,45 +1729,26 @@
             }
         }
 
-        function getCaretCoordinates(textarea, position) {
-            const mirror = document.createElement('div');
-            const computed = window.getComputedStyle(textarea);
+        function checkSelection() {
+            if (!noteContentInput) return;
             
-            mirror.style.cssText = `
-                position: absolute;
-                visibility: hidden;
-                white-space: pre-wrap;
-                word-wrap: break-word;
-                overflow: hidden;
-                font-family: ${computed.fontFamily};
-                font-size: ${computed.fontSize};
-                line-height: ${computed.lineHeight};
-                padding: ${computed.padding};
-                border: ${computed.border};
-                width: ${textarea.offsetWidth}px;
-                max-height: none;
-            `;
+            const start = noteContentInput.selectionStart;
+            const end = noteContentInput.selectionEnd;
+            
+            if (start === end) {
+                hideFloatingToolbar();
+            } else {
+                const selectedText = noteContentInput.value.substring(start, end).trim();
+                if (selectedText) {
+                    showFloatingToolbar();
+                } else {
+                    hideFloatingToolbar();
+                }
+            }
+        }
 
-            const textBeforeCursor = textarea.value.substring(0, position);
-            const textAfterCursor = textarea.value.substring(position);
-            
-            mirror.textContent = textBeforeCursor;
-            
-            const marker = document.createElement('span');
-            marker.textContent = textAfterCursor || '|';
-            mirror.appendChild(marker);
-            
-            document.body.appendChild(mirror);
-            
-            const markerRect = marker.getBoundingClientRect();
-            const mirrorRect = mirror.getBoundingClientRect();
-            
-            document.body.removeChild(mirror);
-            
-            return {
-                left: markerRect.left - mirrorRect.left,
-                top: markerRect.top - mirrorRect.top
-            };
+        function getCaretCoordinates(textarea, position) {
+            return { left: 0, top: 0 };
         }
 
         function init() {
@@ -2038,36 +2009,22 @@ ${krStrings}`;
                     updatePreview();
                 });
                 
-                noteContentInput.addEventListener('mouseup', (e) => {
-                    setTimeout(() => showFloatingToolbar(), 10);
+                noteContentInput.addEventListener('mouseup', () => {
+                    setTimeout(() => checkSelection(), 50);
                 });
                 
-                noteContentInput.addEventListener('keyup', (e) => {
-                    if (e.key === 'Shift' || e.key === 'ArrowLeft' || e.key === 'ArrowRight' || 
-                        e.key === 'ArrowUp' || e.key === 'ArrowDown' ||
-                        e.shiftKey || e.ctrlKey || e.metaKey) {
-                        setTimeout(() => showFloatingToolbar(), 10);
+                noteContentInput.addEventListener('keyup', () => {
+                    setTimeout(() => checkSelection(), 50);
+                });
+                
+                noteContentInput.addEventListener('mousedown', () => {
+                    hideFloatingToolbar();
+                });
+                
+                noteContentInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') {
+                        hideFloatingToolbar();
                     }
-                });
-                
-                noteContentInput.addEventListener('mousedown', (e) => {
-                    setTimeout(() => {
-                        const start = noteContentInput.selectionStart;
-                        const end = noteContentInput.selectionEnd;
-                        if (start === end) {
-                            hideFloatingToolbar();
-                        }
-                    }, 10);
-                });
-                
-                noteContentInput.addEventListener('click', (e) => {
-                    setTimeout(() => {
-                        const start = noteContentInput.selectionStart;
-                        const end = noteContentInput.selectionEnd;
-                        if (start === end) {
-                            hideFloatingToolbar();
-                        }
-                    }, 10);
                 });
             }
             
@@ -2082,6 +2039,12 @@ ${krStrings}`;
                     if (!clickedOnToolbar && !clickedOnTextarea) {
                         hideFloatingToolbar();
                     }
+                }
+            });
+            
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    hideFloatingToolbar();
                 }
             });
             
@@ -2109,8 +2072,15 @@ ${krStrings}`;
                     btn.addEventListener('mousedown', (e) => {
                         e.preventDefault();
                         e.stopPropagation();
+                    });
+                    
+                    btn.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
                         const action = btn.dataset.action;
-                        if (action) applyFormat(action);
+                        if (action) {
+                            applyFormat(action);
+                        }
                     });
                 });
             }
