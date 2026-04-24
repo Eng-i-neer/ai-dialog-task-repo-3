@@ -777,43 +777,11 @@
                     <div class="node-title">${escapeHtml(node.title)}</div>
                     <div class="tag-list">${tagsHtml}</div>
                     ${taskMeta}
-                    <div class="node-actions">
-                        <button class="action-btn edit" data-id="${node.id}">设置</button>
-                        ${node.node_type === 'task'
-                            ? `<button class="action-btn toggle" data-id="${node.id}">${node.is_completed ? '撤回' : '完成'}</button>`
-                            : ''}
-                        <button class="action-btn delete" data-id="${node.id}">删除</button>
-                    </div>
                 `;
 
-                card.addEventListener('click', (e) => {
-                    if (e.target.closest('.node-actions')) return;
+                card.addEventListener('click', () => {
                     window.location.href = `/nodes/${node.id}`;
                 });
-
-                const editBtn = card.querySelector('.action-btn.edit');
-                if (editBtn) {
-                    editBtn.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        editNode(node.id);
-                    });
-                }
-
-                const toggleBtn = card.querySelector('.action-btn.toggle');
-                if (toggleBtn) {
-                    toggleBtn.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        toggleTask(node.id);
-                    });
-                }
-
-                const deleteBtn = card.querySelector('.action-btn.delete');
-                if (deleteBtn) {
-                    deleteBtn.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        deleteNode(node.id);
-                    });
-                }
 
                 container.appendChild(card);
             });

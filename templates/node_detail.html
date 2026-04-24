@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ node.title }} - 节点管理</title>
+    <title>{{ node.title }} - 任务清单</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -28,8 +28,9 @@
             --radius-lg: 28px;
             --radius-md: 20px;
             --radius-sm: 14px;
-            --hover-bg: #f8f6f2;
-            --divider: #eae8e4;
+            --divider: #eee;
+            --hover-bg: #f9f9f9;
+            --completed-color: #999;
         }
 
         body {
@@ -37,147 +38,66 @@
             background-color: var(--bg);
             color: var(--outline);
             line-height: 1.6;
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
+            min-height: 100vh;
         }
 
-        /* ======== Top Bar ======== */
-        .top-bar {
-            background: var(--card-bg);
-            padding: 12px 20px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-shrink: 0;
-            box-shadow: 0 1px 8px rgba(0,0,0,0.04);
+        /* ======== Container ======== */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 24px;
         }
 
-        .top-bar-left {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .back-btn {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            color: var(--outline-light);
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: 700;
-            padding: 6px 12px;
-            border-radius: 12px;
-            transition: background 0.2s;
-        }
-
-        .back-btn:hover {
-            background: #f0eeea;
+        /* ======== Header ======== */
+        .page-header {
+            margin-bottom: 32px;
         }
 
         .breadcrumb {
             display: flex;
             align-items: center;
             gap: 8px;
+            margin-bottom: 16px;
             font-size: 13px;
-            color: var(--outline-light);
         }
 
         .breadcrumb a {
             color: var(--outline-light);
             text-decoration: none;
             font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 8px;
+            border-radius: 8px;
+            transition: background 0.2s;
         }
 
         .breadcrumb a:hover {
+            background: rgba(0,0,0,0.04);
             color: var(--outline);
         }
 
-        .breadcrumb .current {
-            color: var(--outline);
-            font-weight: 700;
-            font-size: 15px;
+        .breadcrumb .separator {
+            color: var(--outline-light);
         }
 
         .type-pill {
-            font-size: 11px;
+            font-size: 12px;
             padding: 3px 10px;
             border-radius: 10px;
             font-weight: 700;
             letter-spacing: 0.4px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
         }
 
         .type-pill.note { background: var(--sky); color: #4a6a8a; }
         .type-pill.task { background: var(--mint); color: #3a6a40; }
 
-        .top-bar-right {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .save-indicator {
-            font-size: 12px;
-            color: var(--outline-light);
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-
-        .save-indicator.saving { color: var(--lavender); }
-        .save-indicator.saved  { color: #8dba90; }
-
-        .top-btn {
-            padding: 7px 14px;
-            border: 2px solid #e0ddd8;
-            border-radius: 12px;
-            background: var(--card-bg);
-            color: var(--outline-light);
-            font-size: 13px;
-            font-weight: 700;
-            font-family: inherit;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .top-btn:hover {
-            border-color: #c8c4be;
-            background: #f8f6f2;
-        }
-
-        .top-btn.danger {
-            color: #c07070;
-            border-color: #e8d0d0;
-        }
-
-        .top-btn.danger:hover {
-            background: #fdf4f4;
-            border-color: #d8b0b0;
-        }
-
-        /* ======== Main Layout ======== */
-        .main-layout {
-            display: flex;
-            flex: 1;
-            overflow: hidden;
-        }
-
-        /* ======== Editor Panel ======== */
-        .editor-panel {
-            flex: 1;
-            padding: 32px 48px;
-            overflow-y: auto;
-            max-width: 900px;
-        }
-
-        .page-header {
-            margin-bottom: 32px;
-        }
-
         .page-title {
-            font-size: 20px;
+            font-size: 24px;
             font-weight: 800;
             color: var(--outline);
             margin-bottom: 8px;
@@ -185,7 +105,7 @@
 
         .title-input {
             width: 100%;
-            font-size: 18px;
+            font-size: 24px;
             font-weight: 800;
             border: none;
             outline: none;
@@ -201,12 +121,14 @@
             font-size: 12px;
             color: var(--outline-light);
             font-weight: 600;
-            margin-bottom: 8px;
         }
 
         /* ======== Task List Section ======== */
         .task-list-section {
-            margin-top: 24px;
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
         }
 
         .task-list-header {
@@ -217,59 +139,51 @@
         }
 
         .task-list-title {
-            font-size: 14px;
+            font-size: 16px;
             font-weight: 700;
-            color: var(--outline-light);
+            color: var(--outline);
         }
 
-        .add-task-btn {
-            padding: 6px 12px;
-            border: 2px dashed #ddd8d0;
-            background: transparent;
-            border-radius: 10px;
-            color: var(--outline-light);
-            cursor: pointer;
-            font-size: 12px;
-            font-weight: 700;
-            font-family: inherit;
-            transition: all 0.2s;
-        }
-
-        .add-task-btn:hover {
-            border-color: #c8c4be;
-            background: #faf8f5;
-        }
-
+        /* ======== Task Items ======== */
         .task-list {
             display: flex;
             flex-direction: column;
-            gap: 4px;
         }
 
-        .task-row {
+        .task-item {
             display: flex;
-            align-items: flex-start;
-            padding: 12px 16px;
-            border-radius: 12px;
-            transition: all 0.2s;
-            cursor: default;
+            align-items: center;
+            min-height: 50px;
+            padding: 12px 0;
             border-bottom: 1px solid var(--divider);
+            transition: background 0.2s;
+            position: relative;
         }
 
-        .task-row:hover {
-            background: var(--hover-bg);
-        }
-
-        .task-row:last-child {
+        .task-item:last-child {
             border-bottom: none;
         }
 
+        .task-item:hover {
+            background: var(--hover-bg);
+            margin: 0 -12px;
+            padding-left: 12px;
+            padding-right: 12px;
+            border-radius: 8px;
+        }
+
+        .task-item:hover .task-delete-btn {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Checkbox */
         .task-checkbox-container {
             display: flex;
             align-items: center;
             justify-content: center;
             margin-right: 12px;
-            padding-top: 2px;
+            flex-shrink: 0;
         }
 
         .task-checkbox {
@@ -305,22 +219,15 @@
             color: var(--outline);
         }
 
+        /* Task Content */
         .task-content {
             flex: 1;
-            font-size: 14px;
-            font-weight: 600;
-            color: var(--outline);
-            line-height: 1.5;
-        }
-
-        .task-content.completed {
-            text-decoration: line-through;
-            color: var(--outline-light);
+            min-height: 24px;
         }
 
         .task-content-input {
             width: 100%;
-            font-size: 14px;
+            font-size: 15px;
             font-weight: 600;
             border: none;
             outline: none;
@@ -329,98 +236,91 @@
             font-family: inherit;
             padding: 0;
             resize: none;
-            line-height: 1.5;
+            line-height: 1.4;
+            min-height: 21px;
         }
 
         .task-content-input::placeholder { color: #c8c4be; }
 
-        .task-actions {
-            display: flex;
-            gap: 6px;
-            opacity: 0;
-            transition: opacity 0.2s;
-            margin-left: 12px;
+        .task-item.completed .task-content-input {
+            text-decoration: line-through;
+            color: var(--completed-color);
         }
 
-        .task-row:hover .task-actions {
-            opacity: 1;
-        }
-
-        .task-action-btn {
-            padding: 4px 8px;
+        /* Delete Button */
+        .task-delete-btn {
+            padding: 6px 10px;
             border: none;
             border-radius: 8px;
             background: transparent;
             color: var(--outline-light);
             cursor: pointer;
-            font-size: 11px;
-            font-weight: 700;
+            font-size: 13px;
+            font-weight: 600;
             font-family: inherit;
+            opacity: 0;
+            pointer-events: none;
             transition: all 0.2s;
-        }
-
-        .task-action-btn:hover {
-            background: #e0ddd8;
-            color: var(--outline);
-        }
-
-        .task-action-btn.delete:hover {
-            background: var(--pink);
-            color: #8a4a4a;
-        }
-
-        .task-tags {
-            display: flex;
-            gap: 4px;
-            margin-top: 4px;
-        }
-
-        .task-tag {
-            font-size: 10px;
-            padding: 2px 6px;
-            border-radius: 8px;
-            font-weight: 600;
-            border: 1px solid var(--outline-light);
-            color: var(--outline-light);
-            background: white;
-        }
-
-        /* ======== Note Content Section ======== */
-        .note-content-section {
-            margin-top: 24px;
-        }
-
-        .content-input {
-            width: 100%;
-            min-height: 300px;
-            font-size: 15px;
-            line-height: 1.9;
-            border: none;
-            outline: none;
-            background: transparent;
-            color: var(--outline);
-            resize: none;
-            font-family: inherit;
-            font-weight: 600;
-        }
-
-        .content-input::placeholder { color: #c8c4be; }
-
-        /* ======== Sidebar ======== */
-        .sidebar {
-            width: 300px;
-            background: var(--card-bg);
-            border-left: 1px solid #eae8e4;
-            padding: 24px 20px;
-            overflow-y: auto;
+            margin-left: 8px;
             flex-shrink: 0;
         }
 
-        .sidebar-section {
-            margin-bottom: 24px;
+        .task-delete-btn:hover {
+            background: var(--pink);
+            color: #9a5050;
         }
 
-        .sidebar-label {
+        /* ======== Add Task Button ======== */
+        .add-task-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            padding: 14px 0;
+            border: none;
+            background: transparent;
+            color: var(--outline-light);
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: inherit;
+            transition: all 0.2s;
+            border-radius: 8px;
+            margin-top: 8px;
+        }
+
+        .add-task-btn:hover {
+            background: var(--hover-bg);
+            color: var(--outline);
+            padding-left: 12px;
+            padding-right: 12px;
+            margin-left: -12px;
+            margin-right: -12px;
+        }
+
+        .add-task-btn .plus-icon {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        /* ======== Sidebar Controls ======== */
+        .task-controls {
+            margin-top: 24px;
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+        }
+
+        .control-section {
+            margin-bottom: 20px;
+        }
+
+        .control-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .control-label {
             font-size: 11px;
             font-weight: 800;
             color: var(--outline-light);
@@ -429,25 +329,23 @@
             margin-bottom: 10px;
         }
 
-        /* task controls */
-        .task-toggle {
+        .task-status-toggle {
             display: flex;
             align-items: center;
             gap: 10px;
             padding: 10px 14px;
             background: #f8f6f2;
             border-radius: var(--radius-sm);
-            margin-bottom: 10px;
         }
 
-        .task-toggle input[type="checkbox"] {
+        .task-status-toggle input[type="checkbox"] {
             width: 18px;
             height: 18px;
             cursor: pointer;
             accent-color: #8dba90;
         }
 
-        .task-toggle label {
+        .task-status-toggle label {
             font-size: 14px;
             font-weight: 700;
             cursor: pointer;
@@ -471,7 +369,7 @@
             border-color: #c8c4be;
         }
 
-        /* tags */
+        /* Tags */
         .tag-chips {
             display: flex;
             flex-wrap: wrap;
@@ -523,48 +421,70 @@
             background: #faf8f5;
         }
 
-        /* relations */
-        .relation-list {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        .relation-row {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 8px 12px;
-            background: #f8f6f2;
-            border-radius: 12px;
+        /* ======== Save Indicator ======== */
+        .save-indicator {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            padding: 8px 16px;
+            border-radius: 8px;
             font-size: 13px;
             font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 1000;
         }
 
-        .relation-row input[type="checkbox"] {
-            width: 16px;
-            height: 16px;
-            cursor: pointer;
-            accent-color: var(--lavender);
+        .save-indicator.show {
+            opacity: 1;
         }
 
-        .relation-row label { cursor: pointer; flex: 1; }
-
-        .relation-link {
+        .save-indicator.saving {
+            background: var(--lavender);
             color: var(--outline);
-            text-decoration: none;
         }
 
-        .relation-link:hover {
-            color: #8a80c0;
+        .save-indicator.saved {
+            background: var(--mint);
+            color: var(--outline);
         }
 
-        .empty-hint {
-            font-size: 12px;
-            color: #b5b0a8;
-            text-align: center;
-            padding: 14px;
-            font-weight: 600;
+        /* ======== Header Actions ======== */
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .header-btn {
+            padding: 7px 14px;
+            border: 2px solid #e0ddd8;
+            border-radius: 12px;
+            background: var(--card-bg);
+            color: var(--outline-light);
+            font-size: 13px;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .header-btn:hover {
+            border-color: #c8c4be;
+            background: #f8f6f2;
+        }
+
+        .header-btn.danger {
+            color: #c07070;
+            border-color: #e8d0d0;
+        }
+
+        .header-btn.danger:hover {
+            background: #fdf4f4;
+            border-color: #d8b0b0;
         }
 
         /* ======== Modal ======== */
@@ -620,23 +540,6 @@
 
         .modal-close:hover { background: rgba(0,0,0,0.06); }
 
-        .modal-input {
-            width: 100%;
-            padding: 11px 14px;
-            border: 2px solid #e0ddd8;
-            border-radius: 12px;
-            font-size: 14px;
-            font-family: inherit;
-            font-weight: 600;
-            margin-bottom: 16px;
-            color: var(--outline);
-        }
-
-        .modal-input:focus {
-            outline: none;
-            border-color: #c8c4be;
-        }
-
         .modal-body-text {
             font-size: 14px;
             color: var(--outline-light);
@@ -671,85 +574,114 @@
         .modal-btn.cancel   { background: #eae8e4; color: var(--outline-light); }
         .modal-btn.danger   { background: var(--pink); color: #8a4a4a; }
 
-        /* responsive */
+        /* Empty State */
+        .empty-hint {
+            text-align: center;
+            padding: 32px 20px;
+            color: var(--outline-light);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        /* Responsive */
         @media (max-width: 768px) {
-            .main-layout { flex-direction: column; }
-            .sidebar { width: 100%; border-left: none; border-top: 1px solid #eae8e4; }
-            .editor-panel { padding: 24px 20px; }
+            .container {
+                padding: 24px 16px;
+            }
+            
+            .page-title {
+                font-size: 20px;
+            }
+            
+            .title-input {
+                font-size: 20px;
+            }
         }
     </style>
 </head>
 <body>
-    <header class="top-bar">
-        <div class="top-bar-left">
-            <a href="/" class="back-btn">
-                <span>←</span>
-                <span>返回</span>
-            </a>
+    <div class="container">
+        <!-- Save Indicator -->
+        <div id="saveIndicator" class="save-indicator saved">
+            <span>✓</span>
+            <span>已保存</span>
+        </div>
+
+        <!-- Header -->
+        <div class="page-header">
             <div class="breadcrumb">
-                <a href="/">首页</a>
-                <span>/</span>
+                <a href="/">
+                    <span>←</span>
+                    <span>返回首页</span>
+                </a>
+                <span class="separator">/</span>
                 <span class="type-pill {{ node.node_type }}">
                     {{ '📝 笔记' if node.node_type == 'note' else '✅ 任务' }}
                 </span>
-                <span class="current">{{ node.title }}</span>
             </div>
-        </div>
-        <div class="top-bar-right">
-            <span id="saveStatus" class="save-indicator saved">
-                <span>✓</span>
-                <span>已保存</span>
-            </span>
-            <button class="top-btn" id="settingsBtn">返回首页</button>
-            <button class="top-btn danger" id="deleteBtn">删除</button>
-        </div>
-    </header>
-
-    <div class="main-layout">
-        <div class="editor-panel">
-            <div class="page-header">
-                <div class="meta-line">
-                    创建于 {{ node.created_at[:10] }} · 最后编辑于 {{ node.updated_at[:10] }}
-                </div>
-                <input type="text" class="title-input" id="titleInput"
-                       value="{{ node.title }}" placeholder="无标题">
+            
+            <input type="text" class="title-input" id="titleInput"
+                   value="{{ node.title }}" placeholder="无标题">
+            
+            <div class="meta-line">
+                创建于 {{ node.created_at[:10] }} · 最后编辑于 {{ node.updated_at[:10] }}
             </div>
 
+            <div class="header-actions">
+                <button class="header-btn" id="backBtn">返回首页</button>
+                <button class="header-btn danger" id="deleteBtn">删除任务</button>
+            </div>
+        </div>
+
+        <!-- Task List Section (for tasks) -->
+        {% if node.node_type == 'task' %}
+        <div class="task-list-section">
+            <div class="task-list-header">
+                <span class="task-list-title">任务清单</span>
+            </div>
+            
+            <div class="task-list" id="taskList">
+                <!-- Task items will be rendered by JavaScript -->
+            </div>
+            
+            <button class="add-task-btn" id="addTaskBtn">
+                <span class="plus-icon">+</span>
+                <span>添加新任务</span>
+            </button>
+        </div>
+        {% else %}
+        <!-- Note Content Section (for notes) -->
+        <div class="task-list-section">
+            <div class="task-list-header">
+                <span class="task-list-title">笔记内容</span>
+            </div>
+            <textarea class="task-content-input" id="noteContentInput"
+                      placeholder="开始输入内容..."
+                      style="min-height: 300px; font-size: 15px; line-height: 1.8; width: 100%;">{{ node.content }}</textarea>
+        </div>
+        {% endif %}
+
+        <!-- Task Controls -->
+        <div class="task-controls">
             {% if node.node_type == 'task' %}
-            <div class="task-list-section">
-                <div class="task-list-header">
-                    <span class="task-list-title">任务列表</span>
-                    <button class="add-task-btn" id="addTaskBtn">+ 添加任务项</button>
-                </div>
-                <div class="task-list" id="taskList">
-                </div>
-            </div>
-            {% else %}
-            <div class="note-content-section">
-                <textarea class="content-input" id="contentInput"
-                          placeholder="开始输入内容...">{{ node.content }}</textarea>
-            </div>
-            {% endif %}
-        </div>
-
-        <aside class="sidebar">
-            {% if node.node_type == 'task' %}
-            <div class="sidebar-section">
-                <div class="sidebar-label">任务状态</div>
-                <div class="task-toggle">
+            <div class="control-section">
+                <div class="control-label">整体状态</div>
+                <div class="task-status-toggle">
                     <input type="checkbox" id="isCompleted"
                            {{ 'checked' if node.is_completed else '' }}>
-                    <label for="isCompleted">已完成</label>
+                    <label for="isCompleted">标记任务整体完成</label>
                 </div>
+            </div>
 
-                <div class="sidebar-label">截止日期</div>
+            <div class="control-section">
+                <div class="control-label">截止日期</div>
                 <input type="datetime-local" class="due-input" id="dueDate"
                        value="{{ node.due_date[:16] if node.due_date else '' }}">
             </div>
             {% endif %}
 
-            <div class="sidebar-section">
-                <div class="sidebar-label">标签</div>
+            <div class="control-section">
+                <div class="control-label">标签</div>
                 <div class="tag-chips" id="tagsContainer">
                     {% for tag in all_tags %}
                     <div class="tag-chip {% if tag.id in node.tags|map(attribute='id') %}active{% endif %}"
@@ -761,44 +693,7 @@
                 </div>
                 <button class="add-tag-btn" id="addTagBtn">+ 添加新标签</button>
             </div>
-
-            <div class="sidebar-section">
-                <div class="sidebar-label">关联节点</div>
-                <div class="relation-list" id="relationsContainer">
-                    {% if all_nodes %}
-                        {% for rel_node in all_nodes %}
-                        <div class="relation-row">
-                            <input type="checkbox" id="rel-{{ rel_node.id }}"
-                                   {{ 'checked' if rel_node.id in node.related_to|map(attribute='id') else '' }}>
-                            <label for="rel-{{ rel_node.id }}">
-                                <a href="/nodes/{{ rel_node.id }}" class="relation-link" target="_blank">
-                                    {{ rel_node.title }}
-                                </a>
-                            </label>
-                        </div>
-                        {% endfor %}
-                    {% else %}
-                        <div class="empty-hint">暂时没有可关联的节点</div>
-                    {% endif %}
-                </div>
-            </div>
-
-            <div class="sidebar-section">
-                <div class="sidebar-label">关联自</div>
-                <div class="relation-list">
-                    {% set related_from = [] %}
-                    {% if related_from %}
-                        {% for r in related_from %}
-                        <div class="relation-row">
-                            <a href="/nodes/{{ r.id }}" class="relation-link">{{ r.title }}</a>
-                        </div>
-                        {% endfor %}
-                    {% else %}
-                        <div class="empty-hint">暂无其他节点关联到此节点</div>
-                    {% endif %}
-                </div>
-            </div>
-        </aside>
+        </div>
     </div>
 
     <!-- Delete Modal -->
@@ -833,127 +728,114 @@
         </div>
     </div>
 
-    <!-- Task Item Edit Modal -->
-    <div class="modal" id="taskEditModal">
-        <div class="modal-box">
-            <div class="modal-box-header">
-                <h3>编辑任务项</h3>
-                <button class="modal-close" id="closeTaskEditModal">&times;</button>
-            </div>
-            <input type="text" class="modal-input" id="editTaskContent" placeholder="输入任务内容">
-            <div class="modal-actions">
-                <button class="modal-btn cancel" id="cancelTaskEdit">取消</button>
-                <button class="modal-btn primary" id="confirmTaskEdit">保存</button>
-            </div>
-        </div>
-    </div>
-
     <script>
         const nodeId = {{ node.id }};
         const nodeType = '{{ node.node_type }}';
         let saveTimeout = null;
         let isSaving = false;
 
+        // DOM Elements
         const titleInput = document.getElementById('titleInput');
-        const contentInput = document.getElementById('contentInput');
-        const saveStatus = document.getElementById('saveStatus');
+        const saveIndicator = document.getElementById('saveIndicator');
         const tagsContainer = document.getElementById('tagsContainer');
         const isCompletedCheckbox = document.getElementById('isCompleted');
         const dueDateInput = document.getElementById('dueDate');
+        const noteContentInput = document.getElementById('noteContentInput');
         const taskList = document.getElementById('taskList');
+        const addTaskBtn = document.getElementById('addTaskBtn');
 
-        let currentTagIds = [{% for tag in node.tags %}{{ tag.id }}{% if not loop.last %},{% endif %}{% endfor %}];
-        let currentRelationIds = [{% for r in node.related_to %}{{ r.id }}{% if not loop.last %},{% endif %}{% endfor %}];
-        
-        // 任务项数据结构
+        // Task Items Data
         let taskItems = [];
-        
-        // 初始化任务项：从内容解析或使用默认
+
+        // Current State
+        let currentTagIds = [{% for tag in node.tags %}{{ tag.id }}{% if not loop.last %},{% endif %}{% endfor %}];
+
+        // Initialize
+        function init() {
+            if (nodeType === 'task') {
+                initTaskItems();
+            }
+            bindEvents();
+        }
+
+        // Initialize task items from content
         function initTaskItems() {
-            if (nodeType !== 'task') return;
-            
             const rawContent = `{{ node.content|replace('\n', '\\n')|replace('"', '\\"') }}`;
+            
             if (rawContent && rawContent.trim()) {
-                // 尝试按行解析任务项
                 const lines = rawContent.split('\n');
                 taskItems = lines.filter(line => line.trim()).map((line, index) => ({
-                    id: index,
+                    id: Date.now() + index,
                     content: line.trim(),
                     completed: false
                 }));
             } else {
-                // 默认空任务列表
                 taskItems = [];
             }
             
             renderTaskList();
         }
-        
-        // 渲染任务列表
+
+        // Render task list
         function renderTaskList() {
             if (!taskList) return;
-            
+
             if (taskItems.length === 0) {
-                taskList.innerHTML = `
-                    <div class="empty-hint">暂无任务项，点击上方按钮添加</div>
-                `;
+                taskList.innerHTML = '<div class="empty-hint">暂无任务，点击下方按钮添加</div>';
                 return;
             }
-            
+
             taskList.innerHTML = '';
             taskItems.forEach((task, index) => {
-                const taskRow = document.createElement('div');
-                taskRow.className = 'task-row';
-                taskRow.dataset.taskIndex = index;
+                const taskItem = document.createElement('div');
+                taskItem.className = `task-item${task.completed ? ' completed' : ''}`;
+                taskItem.dataset.taskId = task.id;
                 
-                taskRow.innerHTML = `
+                taskItem.innerHTML = `
                     <div class="task-checkbox-container">
                         <input type="checkbox" class="task-checkbox" 
                                ${task.completed ? 'checked' : ''}
                                data-index="${index}">
                     </div>
-                    <div class="task-content ${task.completed ? 'completed' : ''}">
+                    <div class="task-content">
                         <textarea class="task-content-input" 
                                   placeholder="输入任务内容..."
                                   data-index="${index}"
                                   rows="1">${task.content}</textarea>
                     </div>
-                    <div class="task-actions">
-                        <button class="task-action-btn" data-action="edit" data-index="${index}">编辑</button>
-                        <button class="task-action-btn delete" data-action="delete" data-index="${index}">删除</button>
-                    </div>
+                    <button class="task-delete-btn" data-index="${index}">
+                        删除
+                    </button>
                 `;
                 
-                taskList.appendChild(taskRow);
+                taskList.appendChild(taskItem);
             });
-            
-            // 绑定事件
+
             bindTaskListEvents();
         }
-        
-        // 绑定任务列表事件
+
+        // Bind task list events
         function bindTaskListEvents() {
             if (!taskList) return;
-            
-            // 复选框事件
+
+            // Checkbox events
             document.querySelectorAll('.task-checkbox').forEach(checkbox => {
                 checkbox.addEventListener('change', (e) => {
                     const index = parseInt(e.target.dataset.index);
                     taskItems[index].completed = e.target.checked;
                     
-                    // 更新UI
-                    const taskContent = e.target.closest('.task-row').querySelector('.task-content');
+                    const taskItem = e.target.closest('.task-item');
                     if (e.target.checked) {
-                        taskContent.classList.add('completed');
+                        taskItem.classList.add('completed');
                     } else {
-                        taskContent.classList.remove('completed');
+                        taskItem.classList.remove('completed');
                     }
                     
                     autoSave();
                 });
             });
-            
-            // 任务内容输入事件
+
+            // Task content input events
             document.querySelectorAll('.task-content-input').forEach(input => {
                 input.addEventListener('input', (e) => {
                     const index = parseInt(e.target.dataset.index);
@@ -961,79 +843,68 @@
                     autoSave();
                 });
                 
-                // 自动调整高度
+                // Auto adjust height
                 input.addEventListener('input', (e) => {
                     e.target.style.height = 'auto';
                     e.target.style.height = (e.target.scrollHeight) + 'px';
                 });
                 
-                // 初始调整高度
+                // Initial height adjustment
                 input.style.height = 'auto';
                 input.style.height = (input.scrollHeight) + 'px';
             });
-            
-            // 操作按钮事件
-            document.querySelectorAll('.task-action-btn').forEach(btn => {
+
+            // Delete button events
+            document.querySelectorAll('.task-delete-btn').forEach(btn => {
                 btn.addEventListener('click', (e) => {
-                    const action = e.target.dataset.action;
                     const index = parseInt(e.target.dataset.index);
-                    
-                    if (action === 'delete') {
-                        if (confirm('确定要删除这个任务项吗？')) {
-                            taskItems.splice(index, 1);
-                            renderTaskList();
-                            autoSave();
-                        }
-                    } else if (action === 'edit') {
-                        openTaskEditModal(index);
-                    }
+                    taskItems.splice(index, 1);
+                    renderTaskList();
+                    autoSave();
                 });
             });
         }
-        
-        // 打开任务项编辑模态框
-        function openTaskEditModal(index) {
-            const modal = document.getElementById('taskEditModal');
-            const input = document.getElementById('editTaskContent');
-            input.value = taskItems[index].content;
-            input.dataset.editIndex = index;
-            modal.classList.add('show');
-            input.focus();
-        }
 
+        // Update save indicator
         function updateSaveStatus(status) {
-            saveStatus.className = 'save-indicator ' + status;
+            saveIndicator.className = 'save-indicator show ' + status;
             if (status === 'saving') {
-                saveStatus.innerHTML = '<span>⋯</span><span>保存中...</span>';
+                saveIndicator.innerHTML = '<span>⋯</span><span>保存中...</span>';
             } else {
-                saveStatus.innerHTML = '<span>✓</span><span>已保存</span>';
+                saveIndicator.innerHTML = '<span>✓</span><span>已保存</span>';
             }
+            
+            // Hide after 2 seconds
+            setTimeout(() => {
+                saveIndicator.classList.remove('show');
+            }, 2000);
         }
 
+        // Auto save
         function autoSave() {
             if (saveTimeout) clearTimeout(saveTimeout);
             updateSaveStatus('saving');
             saveTimeout = setTimeout(() => saveChanges(), 500);
         }
 
+        // Save changes to database
         async function saveChanges() {
             if (isSaving) return;
             isSaving = true;
 
-            // 构建要保存的数据
+            // Build content to save
             let contentToSave = '';
-            if (nodeType === 'task' && taskItems.length > 0) {
-                // 将任务项转换为文本格式保存
+            if (nodeType === 'task') {
                 contentToSave = taskItems.map(t => t.content).join('\n');
-            } else if (contentInput) {
-                contentToSave = contentInput.value;
+            } else if (noteContentInput) {
+                contentToSave = noteContentInput.value;
             }
 
             const data = {
                 title: titleInput.value,
                 content: contentToSave,
                 tag_ids: currentTagIds,
-                related_ids: currentRelationIds
+                related_ids: []  // Keeping this for compatibility
             };
 
             if (isCompletedCheckbox) data.is_completed = isCompletedCheckbox.checked;
@@ -1053,149 +924,173 @@
             isSaving = false;
         }
 
-        titleInput.addEventListener('input', autoSave);
-        if (contentInput) contentInput.addEventListener('input', autoSave);
-        if (isCompletedCheckbox) isCompletedCheckbox.addEventListener('change', autoSave);
-        if (dueDateInput) dueDateInput.addEventListener('change', autoSave);
+        // Bind general events
+        function bindEvents() {
+            // Title input
+            if (titleInput) titleInput.addEventListener('input', autoSave);
+            
+            // Note content input
+            if (noteContentInput) noteContentInput.addEventListener('input', autoSave);
+            
+            // Task status checkbox
+            if (isCompletedCheckbox) isCompletedCheckbox.addEventListener('change', autoSave);
+            
+            // Due date input
+            if (dueDateInput) dueDateInput.addEventListener('change', autoSave);
 
-        document.querySelectorAll('.tag-chip').forEach(tag => {
-            tag.addEventListener('click', () => {
-                const tagId = parseInt(tag.dataset.tagId);
-                const index = currentTagIds.indexOf(tagId);
-
-                if (index > -1) {
-                    currentTagIds.splice(index, 1);
-                    tag.classList.remove('active');
-                    tag.style.background = '';
-                } else {
-                    currentTagIds.push(tagId);
-                    tag.classList.add('active');
-                    const color = getComputedStyle(tag).backgroundColor;
-                    tag.style.background = color;
-                }
-                autoSave();
-            });
-        });
-
-        document.querySelectorAll('#relationsContainer input[type="checkbox"]').forEach(checkbox => {
-            checkbox.addEventListener('change', () => {
-                const relId = parseInt(checkbox.id.replace('rel-', ''));
-                const index = currentRelationIds.indexOf(relId);
-                if (checkbox.checked && index === -1) currentRelationIds.push(relId);
-                else if (!checkbox.checked && index > -1) currentRelationIds.splice(index, 1);
-                autoSave();
-            });
-        });
-
-        const deleteModal = document.getElementById('deleteModal');
-        document.getElementById('deleteBtn').addEventListener('click', () => deleteModal.classList.add('show'));
-        document.getElementById('closeDeleteModal').addEventListener('click', () => deleteModal.classList.remove('show'));
-        document.getElementById('cancelDelete').addEventListener('click', () => deleteModal.classList.remove('show'));
-
-        document.getElementById('confirmDelete').addEventListener('click', async () => {
-            try {
-                await fetch(`/api/nodes/${nodeId}`, { method: 'DELETE' });
-                window.location.href = '/';
-            } catch (error) {
-                console.error('Delete failed:', error);
-            }
-        });
-
-        const tagModal = document.getElementById('tagModal');
-        const newTagName = document.getElementById('newTagName');
-        document.getElementById('addTagBtn').addEventListener('click', () => {
-            newTagName.value = '';
-            tagModal.classList.add('show');
-            newTagName.focus();
-        });
-        document.getElementById('closeTagModal').addEventListener('click', () => tagModal.classList.remove('show'));
-        document.getElementById('cancelTag').addEventListener('click', () => tagModal.classList.remove('show'));
-
-        document.getElementById('confirmTag').addEventListener('click', async () => {
-            const name = newTagName.value.trim();
-            if (!name) return;
-            try {
-                const response = await fetch('/api/tags', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ name })
+            // Add task button
+            if (addTaskBtn) {
+                addTaskBtn.addEventListener('click', () => {
+                    taskItems.push({
+                        id: Date.now(),
+                        content: '',
+                        completed: false
+                    });
+                    renderTaskList();
+                    
+                    // Focus on the new task input
+                    setTimeout(() => {
+                        const newInputs = document.querySelectorAll('.task-content-input');
+                        if (newInputs.length > 0) {
+                            newInputs[newInputs.length - 1].focus();
+                        }
+                    }, 100);
                 });
-                if (response.ok) {
-                    window.location.reload();
-                } else {
-                    const error = await response.json();
-                    alert(error.error || '创建失败');
-                }
-            } catch (error) {
-                console.error('Create tag failed:', error);
             }
-        });
 
-        newTagName.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') document.getElementById('confirmTag').click();
-        });
+            // Tag chips
+            document.querySelectorAll('.tag-chip').forEach(tag => {
+                tag.addEventListener('click', () => {
+                    const tagId = parseInt(tag.dataset.tagId);
+                    const index = currentTagIds.indexOf(tagId);
 
-        // 添加任务项按钮
-        const addTaskBtn = document.getElementById('addTaskBtn');
-        if (addTaskBtn) {
-            addTaskBtn.addEventListener('click', () => {
-                taskItems.push({
-                    id: taskItems.length,
-                    content: '',
-                    completed: false
-                });
-                renderTaskList();
-                autoSave();
-            });
-        }
-
-        // 任务项编辑模态框
-        const taskEditModal = document.getElementById('taskEditModal');
-        const editTaskContent = document.getElementById('editTaskContent');
-        document.getElementById('closeTaskEditModal').addEventListener('click', () => taskEditModal.classList.remove('show'));
-        document.getElementById('cancelTaskEdit').addEventListener('click', () => taskEditModal.classList.remove('show'));
-        
-        document.getElementById('confirmTaskEdit').addEventListener('click', () => {
-            const index = parseInt(editTaskContent.dataset.editIndex);
-            taskItems[index].content = editTaskContent.value;
-            renderTaskList();
-            autoSave();
-            taskEditModal.classList.remove('show');
-        });
-        
-        editTaskContent.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') document.getElementById('confirmTaskEdit').click();
-        });
-
-        document.getElementById('settingsBtn').addEventListener('click', () => {
-            window.location.href = '/';
-        });
-
-        deleteModal.addEventListener('click', (e) => {
-            if (e.target === deleteModal) deleteModal.classList.remove('show');
-        });
-        tagModal.addEventListener('click', (e) => {
-            if (e.target === tagModal) tagModal.classList.remove('show');
-        });
-        taskEditModal.addEventListener('click', (e) => {
-            if (e.target === taskEditModal) taskEditModal.classList.remove('show');
-        });
-
-        if (contentInput) {
-            contentInput.addEventListener('keydown', (e) => {
-                if (e.key === 'Tab') {
-                    e.preventDefault();
-                    const start = contentInput.selectionStart;
-                    const end = contentInput.selectionEnd;
-                    contentInput.value = contentInput.value.substring(0, start) + '    ' + contentInput.value.substring(end);
-                    contentInput.selectionStart = contentInput.selectionEnd = start + 4;
+                    if (index > -1) {
+                        currentTagIds.splice(index, 1);
+                        tag.classList.remove('active');
+                        tag.style.background = '';
+                    } else {
+                        currentTagIds.push(tagId);
+                        tag.classList.add('active');
+                        const color = getComputedStyle(tag).backgroundColor;
+                        tag.style.background = color;
+                    }
                     autoSave();
-                }
+                });
             });
+
+            // Back button
+            const backBtn = document.getElementById('backBtn');
+            if (backBtn) {
+                backBtn.addEventListener('click', () => {
+                    window.location.href = '/';
+                });
+            }
+
+            // Delete button
+            const deleteBtn = document.getElementById('deleteBtn');
+            const deleteModal = document.getElementById('deleteModal');
+            if (deleteBtn && deleteModal) {
+                deleteBtn.addEventListener('click', () => {
+                    deleteModal.classList.add('show');
+                });
+            }
+
+            const closeDeleteModal = document.getElementById('closeDeleteModal');
+            const cancelDelete = document.getElementById('cancelDelete');
+            const confirmDelete = document.getElementById('confirmDelete');
+
+            if (closeDeleteModal) closeDeleteModal.addEventListener('click', () => deleteModal.classList.remove('show'));
+            if (cancelDelete) cancelDelete.addEventListener('click', () => deleteModal.classList.remove('show'));
+            
+            if (confirmDelete) {
+                confirmDelete.addEventListener('click', async () => {
+                    try {
+                        await fetch(`/api/nodes/${nodeId}`, { method: 'DELETE' });
+                        window.location.href = '/';
+                    } catch (error) {
+                        console.error('Delete failed:', error);
+                    }
+                });
+            }
+
+            // Tag modal
+            const tagModal = document.getElementById('tagModal');
+            const addTagBtnEl = document.getElementById('addTagBtn');
+            const newTagName = document.getElementById('newTagName');
+            const closeTagModal = document.getElementById('closeTagModal');
+            const cancelTag = document.getElementById('cancelTag');
+            const confirmTag = document.getElementById('confirmTag');
+
+            if (addTagBtnEl && tagModal) {
+                addTagBtnEl.addEventListener('click', () => {
+                    newTagName.value = '';
+                    tagModal.classList.add('show');
+                    newTagName.focus();
+                });
+            }
+
+            if (closeTagModal) closeTagModal.addEventListener('click', () => tagModal.classList.remove('show'));
+            if (cancelTag) cancelTag.addEventListener('click', () => tagModal.classList.remove('show'));
+            
+            if (confirmTag) {
+                confirmTag.addEventListener('click', async () => {
+                    const name = newTagName.value.trim();
+                    if (!name) return;
+                    try {
+                        const response = await fetch('/api/tags', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ name })
+                        });
+                        if (response.ok) {
+                            window.location.reload();
+                        } else {
+                            const error = await response.json();
+                            alert(error.error || '创建失败');
+                        }
+                    } catch (error) {
+                        console.error('Create tag failed:', error);
+                    }
+                });
+            }
+
+            // Enter key for tag input
+            if (newTagName) {
+                newTagName.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') confirmTag.click();
+                });
+            }
+
+            // Modal backdrop clicks
+            if (deleteModal) {
+                deleteModal.addEventListener('click', (e) => {
+                    if (e.target === deleteModal) deleteModal.classList.remove('show');
+                });
+            }
+            
+            if (tagModal) {
+                tagModal.addEventListener('click', (e) => {
+                    if (e.target === tagModal) tagModal.classList.remove('show');
+                });
+            }
+
+            // Tab key support for note content
+            if (noteContentInput) {
+                noteContentInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Tab') {
+                        e.preventDefault();
+                        const start = noteContentInput.selectionStart;
+                        const end = noteContentInput.selectionEnd;
+                        noteContentInput.value = noteContentInput.value.substring(0, start) + '    ' + noteContentInput.value.substring(end);
+                        noteContentInput.selectionStart = noteContentInput.selectionEnd = start + 4;
+                        autoSave();
+                    }
+                });
+            }
         }
-        
-        // 初始化任务项
-        initTaskItems();
+
+        // Initialize
+        init();
     </script>
 </body>
 </html>
