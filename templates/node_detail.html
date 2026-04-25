@@ -2185,7 +2185,17 @@
                 const response = await fetch('/api/nodes');
                 const nodes = await response.json();
                 
-                const taskNodes = nodes.filter(n => n.node_type === 'task' && n.id !== nodeId);
+                console.log('All nodes:', nodes);
+                console.log('Current nodeId:', nodeId);
+                
+                const taskNodes = nodes.filter(n => {
+                    const isTask = n.node_type === 'task';
+                    const isNotCurrent = n.id !== nodeId;
+                    console.log('Checking node:', n.id, 'type:', n.node_type, 'isTask:', isTask, 'isNotCurrent:', isNotCurrent);
+                    return isTask && isNotCurrent;
+                });
+                
+                console.log('Task nodes:', taskNodes);
                 
                 if (taskNodes.length === 0) {
                     taskListEl.innerHTML = `
@@ -2194,6 +2204,9 @@
                             <div>暂无任务节点</div>
                             <div style="font-size: 12px; margin-top: 8px; color: var(--outline-light);">
                                 请先在首页创建任务节点
+                            </div>
+                            <div style="font-size: 11px; margin-top: 4px; color: var(--outline-light);">
+                                调试信息：共 ${nodes.length} 个节点，当前ID: ${nodeId}
                             </div>
                         </div>
                     `;
@@ -2250,6 +2263,7 @@
                     <div class="no-tasks-message" style="color: #9a5050;">
                         <div class="icon">⚠️</div>
                         <div>加载失败</div>
+                        <div style="font-size: 11px; margin-top: 8px;">${error.message}</div>
                     </div>
                 `;
             }
