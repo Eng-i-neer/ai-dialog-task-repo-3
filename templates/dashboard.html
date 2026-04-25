@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>仪表盘 - 节点管理</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --outline: #4a4a4a;
+            --outline-light: #7a7a7a;
+            --pink: #F5D0D0;
+            --mint: #C8E6CA;
+            --cream: #FFF3D6;
+            --sky: #C4DFF6;
+            --lavender: #DDD0F0;
+            --peach: #FDDCBD;
+            --bg: #F6F4F0;
+            --card-bg: #FFFFFF;
+            --radius-lg: 28px;
+            --radius-md: 20px;
+            --radius-sm: 14px;
+        }
+
+        body {
+            font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--outline);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 28px 20px 60px;
+        }
+
+        /* ======== Header ======== */
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 0 28px;
+            margin-bottom: 20px;
+        }
+
+        .app-header h1 {
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--outline);
+            letter-spacing: 0.5px;
+        }
+
+        .back-btn {
+            padding: 10px 20px;
+            border-radius: 20px;
+            border: 2px solid #e0ddd8;
+            background: var(--card-bg);
+            color: var(--outline);
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-btn:hover {
+            background: #faf8f5;
+            border-color: #c8c4be;
+        }
+
+        /* ======== Stats Cards ======== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            border: 2px solid #e8e5e0;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+        }
+
+        .stat-card.note { border-left: 4px solid var(--lavender); }
+        .stat-card.task { border-left: 4px solid var(--mint); }
+        .stat-card.okr { border-left: 4px solid var(--peach); }
+        .stat-card.progress { border-left: 4px solid var(--sky); }
+
+        .stat-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .stat-value {
+            font-size: 36px;
+            font-weight: 800;
+            color: var(--outline);
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--outline-light);
+        }
+
+        .stat-percentage {
+            font-size: 12px;
+            font-weight: 700;
+            margin-top: 8px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            display: inline-block;
+        }
+
+        .stat-percentage.positive {
+            background: var(--mint);
+            color: #2d6b4e;
+        }
+
+        .stat-percentage.negative {
+            background: var(--pink);
+            color: #6b2d2d;
+        }
+
+        /* ======== Charts Section ======== */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 24px;
+            margin-bottom: 28px;
+        }
+
+        .chart-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            border: 2px solid #e8e5e0;
+        }
+
+        .chart-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--outline);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chart-title::before {
+            content: '';
+            width: 4px;
+            height: 20px;
+            background: var(--lavender);
+            border-radius: 2px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 280px;
+        }
+
+        /* ======== Recent Activities ======== */
+        .activities-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            border: 2px solid #e8e5e0;
+        }
+
+        .activities-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            transition: background 0.2s;
+        }
+
+        .activity-item:hover {
+            background: #faf8f5;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .activity-icon.note { background: var(--lavender); }
+        .activity-icon.task { background: var(--mint); }
+        .activity-icon.okr { background: var(--peach); }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--outline);
+        }
+
+        .activity-meta {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--outline-light);
+            margin-top: 2px;
+        }
+
+        .activity-badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .activity-badge.create {
+            background: var(--cream);
+            color: #6b5a2d;
+        }
+
+        .activity-badge.update {
+            background: var(--sky);
+            color: #2d4b6b;
+        }
+
+        /* ======== Tag Stats ======== */
+        .tag-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .tag-stat-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 1px solid #e8e5e0;
+        }
+
+        .tag-color-dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+        }
+
+        .tag-stat-info {
+            flex: 1;
+        }
+
+        .tag-stat-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--outline);
+        }
+
+        .tag-stat-count {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--outline-light);
+        }
+
+        .tag-stat-progress {
+            width: 60px;
+            height: 6px;
+            background: #e8e5e0;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .tag-stat-progress-bar {
+            height: 100%;
+            border-radius: 3px;
+        }
+
+        /* ======== Loading ======== */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--outline-light);
+            font-weight: 600;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: var(--outline-light);
+            font-weight: 600;
+        }
+
+        .no-data-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        /* ======== Progress Bar ======== */
+        .progress-bar-container {
+            width: 100%;
+            height: 8px;
+            background: #e8e5e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 12px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--mint), var(--sky));
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--outline-light);
+            margin-top: 4px;
+            text-align: right;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="app-header">
+            <h1>📊 仪表盘</h1>
+            <a href="/" class="back-btn">← 返回首页</a>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid" id="statsGrid">
+            <div class="loading">加载中...</div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="charts-grid">
+            <div class="chart-card">
+                <div class="chart-title">任务完成率</div>
+                <div class="chart-container">
+                    <canvas id="taskChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-title">节点类型分布</div>
+                <div class="chart-container">
+                    <canvas id="typeChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tag Stats -->
+        <div class="chart-card">
+            <div class="chart-title">标签任务统计</div>
+            <div class="tag-stats" id="tagStats">
+                <div class="loading">加载中...</div>
+            </div>
+        </div>
+
+        <br>
+
+        <!-- Recent Activities -->
+        <div class="activities-card">
+            <div class="chart-title">最近活动</div>
+            <div class="activities-list" id="activitiesList">
+                <div class="loading">加载中...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let taskChart = null;
+        let typeChart = null;
+
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            const now = new Date();
+            const diff = now - date;
+            
+            const minutes = Math.floor(diff / 60000);
+            const hours = Math.floor(diff / 3600000);
+            const days = Math.floor(diff / 86400000);
+            
+            if (minutes < 1) return '刚刚';
+            if (minutes < 60) return `${minutes}分钟前`;
+            if (hours < 24) return `${hours}小时前`;
+            if (days < 7) return `${days}天前`;
+            
+            return date.toLocaleDateString('zh-CN');
+        }
+
+        function getTypeIcon(type) {
+            switch(type) {
+                case 'note': return '📝';
+                case 'task': return '✅';
+                case 'okr': return '🎯';
+                default: return '📄';
+            }
+        }
+
+        function getActivityBadge(type) {
+            switch(type) {
+                case 'create': return { class: 'create', text: '新建' };
+                case 'update': return { class: 'update', text: '更新' };
+                default: return { class: 'update', text: '更新' };
+            }
+        }
+
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/dashboard/stats');
+                const stats = await response.json();
+                
+                const statsGrid = document.getElementById('statsGrid');
+                
+                const completionRate = Math.round(stats.tasks.completion_rate * 100);
+                const okrProgress = Math.round(stats.okrs.avg_progress * 100);
+                
+                statsGrid.innerHTML = `
+                    <div class="stat-card note">
+                        <div class="stat-icon">📝</div>
+                        <div class="stat-value">${stats.by_type.note}</div>
+                        <div class="stat-label">笔记总数</div>
+                    </div>
+                    <div class="stat-card task">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-value">${stats.tasks.completed}/${stats.tasks.total}</div>
+                        <div class="stat-label">任务完成</div>
+                        <span class="stat-percentage ${completionRate >= 50 ? 'positive' : 'negative'}">
+                            ${completionRate}% 完成率
+                        </span>
+                    </div>
+                    <div class="stat-card okr">
+                        <div class="stat-icon">🎯</div>
+                        <div class="stat-value">${stats.okrs.total}</div>
+                        <div class="stat-label">OKR 总数</div>
+                        ${stats.okrs.total > 0 ? `
+                            <div class="progress-bar-container">
+                                <div class="progress-bar" style="width: ${okrProgress}%"></div>
+                            </div>
+                            <div class="progress-text">平均进度: ${okrProgress}%</div>
+                        ` : ''}
+                    </div>
+                    <div class="stat-card progress">
+                        <div class="stat-icon">📊</div>
+                        <div class="stat-value">${stats.total_nodes}</div>
+                        <div class="stat-label">总节点数</div>
+                    </div>
+                `;
+                
+                updateTaskChart(stats);
+                updateTypeChart(stats);
+                
+            } catch (error) {
+                console.error('Failed to load stats:', error);
+                document.getElementById('statsGrid').innerHTML = '<div class="no-data">加载失败</div>';
+            }
+        }
+
+        function updateTaskChart(stats) {
+            const ctx = document.getElementById('taskChart').getContext('2d');
+            
+            if (taskChart) {
+                taskChart.destroy();
+            }
+            
+            taskChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['已完成', '待完成'],
+                    datasets: [{
+                        data: [stats.tasks.completed, stats.tasks.pending],
+                        backgroundColor: ['#C8E6CA', '#F5D0D0'],
+                        borderColor: ['#4a4a4a', '#4a4a4a'],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: {
+                                    family: 'Nunito',
+                                    weight: '700',
+                                    size: 12
+                                },
+                                padding: 20
+                            }
+                        }
+                    },
+                    cutout: '65%'
+                }
+            });
+        }
+
+        function updateTypeChart(stats) {
+            const ctx = document.getElementById('typeChart').getContext('2d');
+            
+            if (typeChart) {
+                typeChart.destroy();
+            }
+            
+            typeChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['笔记', '任务', 'OKR'],
+                    datasets: [{
+                        label: '数量',
+                        data: [stats.by_type.note, stats.by_type.task, stats.by_type.okr],
+                        backgroundColor: ['#DDD0F0', '#C8E6CA', '#FDDCBD'],
+                        borderColor: ['#4a4a4a', '#4a4a4a', '#4a4a4a'],
+                        borderWidth: 2,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1,
+                                font: {
+                                    family: 'Nunito',
+                                    weight: '600'
+                                }
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                font: {
+                                    family: 'Nunito',
+                                    weight: '700'
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        async function loadTagStats() {
+            try {
+                const response = await fetch('/api/dashboard/tag_stats');
+                const tags = await response.json();
+                
+                const tagStats = document.getElementById('tagStats');
+                
+                if (tags.length === 0) {
+                    tagStats.innerHTML = `
+                        <div class="no-data">
+                            <div class="no-data-icon">🏷️</div>
+                            <div>暂无标签数据</div>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                const maxCount = Math.max(...tags.map(t => t.task_count || 0));
+                
+                tagStats.innerHTML = tags.map(tag => {
+                    const percentage = maxCount > 0 ? (tag.task_count / maxCount * 100) : 0;
+                    return `
+                        <div class="tag-stat-item">
+                            <div class="tag-color-dot" style="background: ${tag.color}"></div>
+                            <div class="tag-stat-info">
+                                <div class="tag-stat-name">${tag.name}</div>
+                                <div class="tag-stat-count">${tag.completed_count}/${tag.task_count} 任务</div>
+                            </div>
+                            <div class="tag-stat-progress">
+                                <div class="tag-stat-progress-bar" 
+                                     style="width: ${percentage}%; background: ${tag.color}"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                
+            } catch (error) {
+                console.error('Failed to load tag stats:', error);
+                document.getElementById('tagStats').innerHTML = '<div class="no-data">加载失败</div>';
+            }
+        }
+
+        async function loadActivities() {
+            try {
+                const response = await fetch('/api/dashboard/recent_activities');
+                const activities = await response.json();
+                
+                const activitiesList = document.getElementById('activitiesList');
+                
+                if (activities.length === 0) {
+                    activitiesList.innerHTML = `
+                        <div class="no-data">
+                            <div class="no-data-icon">📋</div>
+                            <div>暂无活动记录</div>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                activitiesList.innerHTML = activities.map(activity => {
+                    const badge = getActivityBadge(activity.activity_type);
+                    return `
+                        <div class="activity-item">
+                            <div class="activity-icon ${activity.type}">
+                                ${getTypeIcon(activity.type)}
+                            </div>
+                            <div class="activity-content">
+                                <div class="activity-title">${activity.title}</div>
+                                <div class="activity-meta">${formatDate(activity.updated_at)}</div>
+                            </div>
+                            <span class="activity-badge ${badge.class}">${badge.text}</span>
+                        </div>
+                    `;
+                }).join('');
+                
+            } catch (error) {
+                console.error('Failed to load activities:', error);
+                document.getElementById('activitiesList').innerHTML = '<div class="no-data">加载失败</div>';
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadStats();
+            loadTagStats();
+            loadActivities();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,2329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ node.title }} - 节点详情</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --outline: #4a4a4a;
+            --outline-light: #7a7a7a;
+            --pink: #F5D0D0;
+            --mint: #C8E6CA;
+            --cream: #FFF3D6;
+            --sky: #C4DFF6;
+            --lavender: #DDD0F0;
+            --peach: #FDDCBD;
+            --bg: #F6F4F0;
+            --card-bg: #FFFFFF;
+            --radius-lg: 28px;
+            --radius-md: 20px;
+            --radius-sm: 14px;
+            --divider: #eee;
+            --hover-bg: #f9f9f9;
+            --completed-color: #999;
+        }
+
+        body {
+            font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--outline);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+
+        .page-header {
+            margin-bottom: 32px;
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+            font-size: 13px;
+        }
+
+        .breadcrumb a {
+            color: var(--outline-light);
+            text-decoration: none;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 8px;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+
+        .breadcrumb a:hover {
+            background: rgba(0,0,0,0.04);
+            color: var(--outline);
+        }
+
+        .breadcrumb .separator {
+            color: var(--outline-light);
+        }
+
+        .type-pill {
+            font-size: 12px;
+            padding: 3px 10px;
+            border-radius: 10px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .type-pill.note { background: var(--sky); color: #4a6a8a; }
+        .type-pill.task { background: var(--mint); color: #3a6a40; }
+        .type-pill.okr { background: var(--peach); color: #6a5a3a; }
+
+        .title-input {
+            width: 100%;
+            font-size: 24px;
+            font-weight: 800;
+            border: none;
+            outline: none;
+            background: transparent;
+            color: var(--outline);
+            padding: 0;
+            font-family: inherit;
+        }
+
+        .title-input::placeholder { color: #c8c4be; }
+
+        .meta-line {
+            font-size: 12px;
+            color: var(--outline-light);
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .header-btn {
+            padding: 7px 14px;
+            border: 2px solid #e0ddd8;
+            border-radius: 12px;
+            background: var(--card-bg);
+            color: var(--outline-light);
+            font-size: 13px;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .header-btn:hover {
+            border-color: #c8c4be;
+            background: #f8f6f2;
+        }
+
+        .header-btn.active {
+            background: var(--lavender);
+            border-color: var(--lavender);
+            color: var(--outline);
+        }
+
+        .header-btn.danger {
+            color: #c07070;
+            border-color: #e8d0d0;
+        }
+
+        .header-btn.danger:hover {
+            background: #fdf4f4;
+            border-color: #d8b0b0;
+        }
+
+        .content-section {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+            margin-bottom: 24px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--outline);
+        }
+
+        .section-subtitle {
+            font-size: 12px;
+            color: var(--outline-light);
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
+        .view-toggle {
+            display: flex;
+            gap: 4px;
+            background: #f0eeea;
+            padding: 4px;
+            border-radius: 12px;
+        }
+
+        .view-btn {
+            padding: 6px 12px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            color: var(--outline-light);
+            transition: all 0.2s;
+        }
+
+        .view-btn:hover {
+            background: #e5e3e0;
+        }
+
+        .view-btn.active {
+            background: var(--card-bg);
+            color: var(--outline);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+
+        .objective-section {
+            background: linear-gradient(135deg, var(--peach) 0%, #FFF3D6 100%);
+            border: 2px solid rgba(74, 74, 74, 0.1);
+        }
+
+        .objective-label {
+            font-size: 11px;
+            font-weight: 800;
+            color: #6a5a3a;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 12px;
+        }
+
+        .objective-input {
+            width: 100%;
+            font-size: 18px;
+            font-weight: 700;
+            border: none;
+            outline: none;
+            background: transparent;
+            color: #4a3a2a;
+            font-family: inherit;
+            padding: 0;
+            resize: none;
+            line-height: 1.5;
+            min-height: 50px;
+        }
+
+        .objective-input::placeholder { color: #a89878; }
+
+        .task-list {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .task-item {
+            display: flex;
+            flex-direction: column;
+            min-height: 50px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--divider);
+            transition: background 0.2s;
+            position: relative;
+        }
+
+        .task-item:last-child {
+            border-bottom: none;
+        }
+
+        .task-item:hover {
+            background: var(--hover-bg);
+            margin: 0 -12px;
+            padding-left: 12px;
+            padding-right: 12px;
+            border-radius: 8px;
+        }
+
+        .task-item:hover .task-delete-btn {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .task-item-header {
+            display: flex;
+            align-items: center;
+            width: 100%;
+        }
+
+        .task-checkbox-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        .task-checkbox {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid var(--outline-light);
+            cursor: pointer;
+            appearance: none;
+            background: white;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .task-checkbox:hover {
+            border-color: var(--outline);
+            background: #faf8f5;
+        }
+
+        .task-checkbox:checked {
+            background: var(--mint);
+            border-color: var(--outline);
+        }
+
+        .task-checkbox:checked::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--outline);
+        }
+
+        .task-content {
+            flex: 1;
+            min-height: 24px;
+        }
+
+        .task-content-input {
+            width: 100%;
+            font-size: 15px;
+            font-weight: 600;
+            border: none;
+            outline: none;
+            background: transparent;
+            color: var(--outline);
+            font-family: inherit;
+            padding: 0;
+            resize: none;
+            line-height: 1.4;
+            min-height: 21px;
+        }
+
+        .task-content-input::placeholder { color: #c8c4be; }
+
+        .task-item.completed .task-content-input {
+            text-decoration: line-through;
+            color: var(--completed-color);
+        }
+
+        .task-delete-btn {
+            padding: 6px 10px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--outline-light);
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: inherit;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.2s;
+            margin-left: 8px;
+            flex-shrink: 0;
+        }
+
+        .task-delete-btn:hover {
+            background: var(--pink);
+            color: #9a5050;
+        }
+
+        .task-date-section {
+            display: flex;
+            gap: 16px;
+            margin-top: 8px;
+            margin-left: 32px;
+            align-items: center;
+        }
+
+        .date-input-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .date-input-group label {
+            font-size: 12px;
+            color: var(--outline-light);
+            font-weight: 600;
+        }
+
+        .date-input {
+            padding: 4px 8px;
+            border: 1px solid #e0ddd8;
+            border-radius: 6px;
+            font-size: 12px;
+            font-family: inherit;
+            color: var(--outline);
+            background: white;
+        }
+
+        .date-input:focus {
+            outline: none;
+            border-color: var(--outline-light);
+        }
+
+        .add-task-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            padding: 14px 0;
+            border: none;
+            background: transparent;
+            color: var(--outline-light);
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: inherit;
+            transition: all 0.2s;
+            border-radius: 8px;
+            margin-top: 8px;
+        }
+
+        .add-task-btn:hover {
+            background: var(--hover-bg);
+            color: var(--outline);
+            padding-left: 12px;
+            padding-right: 12px;
+            margin-left: -12px;
+            margin-right: -12px;
+        }
+
+        .add-task-btn .plus-icon {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .gantt-section {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+            margin-bottom: 24px;
+            overflow-x: auto;
+        }
+
+        .gantt-container {
+            min-width: 600px;
+        }
+
+        .gantt-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #e5e3e0;
+        }
+
+        .gantt-title-col {
+            width: 200px;
+            flex-shrink: 0;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--outline-light);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .gantt-timeline {
+            flex: 1;
+            display: flex;
+            gap: 2px;
+            min-width: 400px;
+        }
+
+        .gantt-day {
+            flex: 1;
+            text-align: center;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--outline-light);
+            min-width: 40px;
+        }
+
+        .gantt-day.weekend {
+            background: #faf8f5;
+        }
+
+        .gantt-day.today {
+            background: var(--lavender);
+            border-radius: 4px;
+        }
+
+        .gantt-row {
+            display: flex;
+            align-items: center;
+            min-height: 44px;
+            border-bottom: 1px solid var(--divider);
+            transition: background 0.2s;
+        }
+
+        .gantt-row:hover {
+            background: var(--hover-bg);
+        }
+
+        .gantt-label-col {
+            width: 200px;
+            flex-shrink: 0;
+            padding-right: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .gantt-label-col.completed {
+            text-decoration: line-through;
+            color: var(--completed-color);
+        }
+
+        .gantt-bar-col {
+            flex: 1;
+            min-width: 400px;
+            position: relative;
+            height: 44px;
+            display: flex;
+            align-items: center;
+        }
+
+        .gantt-bar-wrapper {
+            position: relative;
+            width: 100%;
+            height: 24px;
+            display: flex;
+            align-items: center;
+        }
+
+        .gantt-bar {
+            position: absolute;
+            height: 20px;
+            background: linear-gradient(180deg, var(--mint) 0%, #a8d6ab 100%);
+            border-radius: 10px;
+            border: 2px solid var(--outline);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: all 0.2s;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--outline);
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            padding: 0 4px;
+        }
+
+        .gantt-bar:hover {
+            transform: scaleY(1.1);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        .gantt-bar.completed {
+            background: linear-gradient(180deg, var(--completed-color) 0%, #888 100%);
+        }
+
+        .gantt-empty {
+            text-align: center;
+            padding: 32px;
+            color: var(--outline-light);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .note-container {
+            position: relative;
+        }
+
+        .note-toolbar {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 16px;
+            background: #f0eeea;
+            padding: 8px;
+            border-radius: 12px;
+        }
+
+        .format-btn {
+            padding: 6px 10px;
+            border: none;
+            background: transparent;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            color: var(--outline);
+            transition: all 0.2s;
+        }
+
+        .format-btn:hover {
+            background: #e5e3e0;
+        }
+
+        .format-btn:active {
+            background: #dddbd6;
+        }
+
+        .note-content-input {
+            width: 100%;
+            font-size: 15px;
+            font-weight: 600;
+            border: 1px solid #e0ddd8;
+            border-radius: 12px;
+            outline: none;
+            background: white;
+            color: var(--outline);
+            font-family: inherit;
+            padding: 16px;
+            resize: vertical;
+            line-height: 1.8;
+            min-height: 300px;
+        }
+
+        .note-content-input:focus {
+            border-color: var(--outline-light);
+        }
+
+        .note-preview {
+            padding: 16px;
+            background: white;
+            border: 1px solid #e0ddd8;
+            border-radius: 12px;
+            min-height: 300px;
+            font-size: 15px;
+            line-height: 1.8;
+            color: var(--outline);
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            word-break: break-all;
+            overflow-x: hidden;
+        }
+
+        .note-preview h1, .note-preview h2, .note-preview h3 {
+            margin-top: 24px;
+            margin-bottom: 12px;
+            font-weight: 800;
+        }
+
+        .note-preview h1 { font-size: 28px; }
+        .note-preview h2 { font-size: 24px; }
+        .note-preview h3 { font-size: 20px; }
+
+        .note-preview p {
+            margin-bottom: 12px;
+        }
+
+        /* Split view */
+        .note-split-container {
+            display: flex;
+            gap: 16px;
+        }
+
+        .note-split-pane {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .note-split-pane .note-content-input,
+        .note-split-pane .note-preview {
+            height: 400px;
+            overflow-y: auto;
+        }
+
+        /* Floating toolbar */
+        .floating-toolbar {
+            position: fixed;
+            display: none;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            padding: 8px 10px;
+            gap: 4px 6px;
+            z-index: 99999;
+            border: 2px solid #e0ddd8;
+            flex-wrap: wrap;
+            max-width: 320px;
+            justify-content: center;
+        }
+
+        .floating-toolbar.show {
+            display: flex;
+        }
+
+        .floating-toolbar .format-btn {
+            padding: 6px 10px;
+            border: none;
+            background: transparent;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            color: var(--outline);
+            transition: all 0.2s;
+            min-width: 32px;
+        }
+
+        .floating-toolbar .format-btn:hover {
+            background: #f0eeea;
+        }
+
+        .floating-toolbar .format-btn:active {
+            background: #e5e3e0;
+        }
+
+        .floating-toolbar .format-btn.separator {
+            width: 1px;
+            min-width: 1px;
+            padding: 0;
+            margin: 4px 2px;
+            background: #e0ddd8;
+        }
+
+        /* View mode buttons */
+        .view-mode-toggle {
+            display: flex;
+            gap: 4px;
+            background: #f0eeea;
+            padding: 4px;
+            border-radius: 12px;
+        }
+
+        .view-mode-btn {
+            padding: 6px 12px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            color: var(--outline-light);
+            transition: all 0.2s;
+        }
+
+        .view-mode-btn:hover {
+            background: #e5e3e0;
+        }
+
+        .view-mode-btn.active {
+            background: var(--card-bg);
+            color: var(--outline);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+
+        .note-preview strong {
+            font-weight: 800;
+        }
+
+        .note-preview em {
+            font-style: italic;
+        }
+
+        .note-preview ul, .note-preview ol {
+            margin-left: 20px;
+            margin-bottom: 12px;
+        }
+
+        .note-preview li {
+            margin-bottom: 4px;
+        }
+
+        .note-preview code {
+            background: #f0eeea;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+        }
+
+        .note-preview pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin-bottom: 12px;
+        }
+
+        .note-preview pre code {
+            background: transparent;
+            padding: 0;
+            color: #f8f8f2;
+        }
+
+        .note-preview blockquote {
+            border-left: 4px solid var(--mint);
+            padding-left: 16px;
+            margin-left: 0;
+            margin-bottom: 12px;
+            color: var(--outline-light);
+        }
+
+        .note-preview a {
+            color: #0066cc;
+            text-decoration: underline;
+        }
+
+        .note-preview hr {
+            border: none;
+            border-top: 2px solid #e0ddd8;
+            margin: 24px 0;
+        }
+
+        .task-controls {
+            margin-top: 24px;
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+        }
+
+        .control-section {
+            margin-bottom: 20px;
+        }
+
+        .control-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .control-label {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--outline-light);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 10px;
+        }
+
+        .task-status-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            background: #f8f6f2;
+            border-radius: var(--radius-sm);
+        }
+
+        .task-status-toggle input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #8dba90;
+        }
+
+        .task-status-toggle label {
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .due-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #e0ddd8;
+            border-radius: 12px;
+            font-size: 13px;
+            font-family: inherit;
+            font-weight: 600;
+            color: var(--outline);
+            background: var(--card-bg);
+            transition: border-color 0.2s;
+        }
+
+        .due-input:focus {
+            outline: none;
+            border-color: #c8c4be;
+        }
+
+        .tag-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .tag-chip {
+            padding: 5px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+
+        .tag-chip.active {
+            color: white;
+            border-color: rgba(0,0,0,0.08);
+        }
+
+        .tag-chip:not(.active) {
+            background: #f0eeea;
+            color: var(--outline-light);
+        }
+
+        .tag-chip:hover {
+            opacity: 0.85;
+            transform: translateY(-1px);
+        }
+
+        .add-tag-btn {
+            width: 100%;
+            padding: 9px;
+            border: 2px dashed #ddd8d0;
+            background: transparent;
+            border-radius: 12px;
+            color: var(--outline-light);
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 700;
+            font-family: inherit;
+            transition: all 0.2s;
+            margin-top: 8px;
+        }
+
+        .add-tag-btn:hover {
+            border-color: #c8c4be;
+            background: #faf8f5;
+        }
+
+        .save-indicator {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 1000;
+        }
+
+        .save-indicator.show {
+            opacity: 1;
+        }
+
+        .save-indicator.saving {
+            background: var(--lavender);
+            color: var(--outline);
+        }
+
+        .save-indicator.saved {
+            background: var(--mint);
+            color: var(--outline);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(80, 76, 70, 0.45);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.show { display: flex; }
+
+        .modal-box {
+            background: var(--bg);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            width: 90%;
+            max-width: 380px;
+            box-shadow: 0 16px 48px rgba(0,0,0,0.15);
+        }
+
+        .modal-box h3 {
+            font-size: 18px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .modal-box-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 22px;
+            color: var(--outline-light);
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover { background: rgba(0,0,0,0.06); }
+
+        .modal-body-text {
+            font-size: 14px;
+            color: var(--outline-light);
+            font-weight: 600;
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+        }
+
+        .modal-btn {
+            padding: 9px 18px;
+            border: none;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        .modal-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .modal-btn.primary  { background: var(--lavender); color: var(--outline); }
+        .modal-btn.cancel   { background: #eae8e4; color: var(--outline-light); }
+        .modal-btn.danger   { background: var(--pink); color: #8a4a4a; }
+
+        .empty-hint {
+            text-align: center;
+            padding: 32px 20px;
+            color: var(--outline-light);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 24px 16px;
+            }
+            
+            .title-input {
+                font-size: 20px;
+            }
+            
+            .gantt-section {
+                padding: 16px;
+            }
+            
+            .gantt-label-col,
+            .gantt-title-col {
+                width: 120px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="saveIndicator" class="save-indicator saved">
+            <span>✓</span>
+            <span>已保存</span>
+        </div>
+
+        <div class="page-header">
+            <div class="breadcrumb">
+                <a href="/">
+                    <span>←</span>
+                    <span>返回首页</span>
+                </a>
+                <span class="separator">/</span>
+                <span class="type-pill {{ node.node_type }}">
+                    {% if node.node_type == 'note' %}📝 笔记
+                    {% elif node.node_type == 'task' %}✅ 任务
+                    {% elif node.node_type == 'okr' %}🎯 OKR
+                    {% else %}📝 节点{% endif %}
+                </span>
+            </div>
+            
+            <input type="text" class="title-input" id="titleInput"
+                   value="{{ node.title }}" placeholder="无标题">
+            
+            <div class="meta-line">
+                创建于 {{ node.created_at[:10] }} · 最后编辑于 {{ node.updated_at[:10] }}
+            </div>
+
+            <div class="header-actions">
+                {% if node.node_type == 'okr' %}
+                <button class="header-btn active" id="viewListBtn">📋 列表视图</button>
+                <button class="header-btn" id="viewGanttBtn">📊 甘特图</button>
+                {% endif %}
+                {% if node.node_type == 'note' %}
+                <button class="header-btn active" id="viewEditBtn">✏️ 编辑</button>
+                <button class="header-btn" id="viewPreviewBtn">👁️ 预览</button>
+                {% endif %}
+                <button class="header-btn" id="backBtn">返回首页</button>
+                <button class="header-btn danger" id="deleteBtn">删除</button>
+            </div>
+        </div>
+
+        {% if node.node_type == 'okr' %}
+            <div class="content-section objective-section" id="objectiveSection">
+                <div class="objective-label">Objective · 目标</div>
+                <textarea class="objective-input" id="objectiveInput"
+                          placeholder="输入你的目标...">{% set parts = node.content.split('### Key Results') %}{{ parts[0].replace('### Objective（目标）', '').strip() }}</textarea>
+            </div>
+
+            <div class="content-section key-results-section" id="krListSection">
+                <div class="section-header">
+                    <div>
+                        <div class="section-title">Key Results · 关键结果</div>
+                        <div class="section-subtitle">点击复选框标记完成，可设置开始/结束日期</div>
+                    </div>
+                </div>
+                
+                <div class="task-list" id="krList">
+                </div>
+                
+                <button class="add-task-btn" id="addKrBtn">
+                    <span class="plus-icon">+</span>
+                    <span>添加关键结果</span>
+                </button>
+            </div>
+
+            <div class="gantt-section hidden" id="krGanttSection">
+                <div class="section-header">
+                    <div>
+                        <div class="section-title">甘特图 · 时间线</div>
+                        <div class="section-subtitle">查看各关键结果的时间安排</div>
+                    </div>
+                </div>
+                
+                <div class="gantt-container" id="ganttContainer">
+                </div>
+            </div>
+
+        {% elif node.node_type == 'task' %}
+            <div class="content-section">
+                <div class="section-header">
+                    <div>
+                        <div class="section-title">任务清单</div>
+                        <div class="section-subtitle">点击复选框标记完成</div>
+                    </div>
+                </div>
+                
+                <div class="task-list" id="taskList">
+                </div>
+                
+                <button class="add-task-btn" id="addTaskBtn">
+                    <span class="plus-icon">+</span>
+                    <span>添加新任务</span>
+                </button>
+            </div>
+
+        {% else %}
+            <div class="content-section note-section" id="noteSection">
+                <div class="section-header">
+                    <div>
+                        <div class="section-title">笔记内容</div>
+                        <div class="section-subtitle">支持 Markdown 语法，选中文本可添加格式</div>
+                    </div>
+                    <div class="view-mode-toggle">
+                        <button class="view-mode-btn active" data-mode="edit">✏️ 编辑</button>
+                        <button class="view-mode-btn" data-mode="split">🔄 分屏</button>
+                        <button class="view-mode-btn" data-mode="preview">�️ 预览</button>
+                    </div>
+                </div>
+
+                <div class="note-container" id="noteContainer">
+                    <textarea class="note-content-input" id="noteContentInput"
+                              placeholder="开始输入内容... 支持 Markdown 语法">{{ node.content }}</textarea>
+                    <div class="note-preview hidden" id="notePreview"></div>
+                </div>
+            </div>
+        {% endif %}
+
+        {% if node.node_type == 'task' or node.node_type == 'okr' %}
+        <div class="task-controls">
+            <div class="control-section">
+                <div class="control-label">整体状态</div>
+                <div class="task-status-toggle">
+                    <input type="checkbox" id="isCompleted"
+                           {{ 'checked' if node.is_completed else '' }}>
+                    <label for="isCompleted">标记{{ 'OKR' if node.node_type == 'okr' else '任务' }}整体完成</label>
+                </div>
+            </div>
+
+            <div class="control-section">
+                <div class="control-label">截止日期</div>
+                <input type="datetime-local" class="due-input" id="dueDate"
+                       value="{{ node.due_date[:16] if node.due_date else '' }}">
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="task-controls">
+            <div class="control-section">
+                <div class="control-label">标签</div>
+                <div class="tag-chips" id="tagsContainer">
+                    {% for tag in all_tags %}
+                    <div class="tag-chip {% if tag.id in node.tags|map(attribute='id') %}active{% endif %}"
+                         data-tag-id="{{ tag.id }}"
+                         style="background: {{ tag.color if tag.id in node.tags|map(attribute='id') else '' }}">
+                        <span>{{ tag.name }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                <button class="add-tag-btn" id="addTagBtn">+ 添加新标签</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="floating-toolbar" id="floatingToolbar">
+        <button class="format-btn" data-action="bold" title="加粗">B</button>
+        <button class="format-btn" data-action="italic" title="斜体">I</button>
+        <button class="format-btn" data-action="underline" title="下划线">U</button>
+        <button class="format-btn" data-action="strikethrough" title="删除线">S</button>
+        <button class="format-btn separator"></button>
+        <button class="format-btn" data-action="h1" title="标题1">H1</button>
+        <button class="format-btn" data-action="h2" title="标题2">H2</button>
+        <button class="format-btn" data-action="h3" title="标题3">H3</button>
+        <button class="format-btn separator"></button>
+        <button class="format-btn" data-action="list" title="列表">•</button>
+        <button class="format-btn" data-action="link" title="链接">🔗</button>
+        <button class="format-btn" data-action="code" title="代码">{'<>'}</button>
+    </div>
+
+    <div class="modal" id="deleteModal">
+        <div class="modal-box">
+            <div class="modal-box-header">
+                <h3>确认删除</h3>
+                <button class="modal-close" id="closeDeleteModal">&times;</button>
+            </div>
+            <p class="modal-body-text">
+                确定要删除这个{{ 'OKR' if node.node_type == 'okr' else ('任务' if node.node_type == 'task' else '笔记') }}吗？此操作无法撤销。
+            </p>
+            <div class="modal-actions">
+                <button class="modal-btn cancel" id="cancelDelete">取消</button>
+                <button class="modal-btn danger" id="confirmDelete">确认删除</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="tagModal">
+        <div class="modal-box">
+            <div class="modal-box-header">
+                <h3>新建标签</h3>
+                <button class="modal-close" id="closeTagModal">&times;</button>
+            </div>
+            <input type="text" class="modal-input" id="newTagName" placeholder="输入标签名称"
+                   style="width: 100%; padding: 12px; border: 2px solid #e0ddd8; border-radius: 12px; font-size: 14px; font-family: inherit; margin-bottom: 16px;">
+            <div class="modal-actions">
+                <button class="modal-btn cancel" id="cancelTag">取消</button>
+                <button class="modal-btn primary" id="confirmTag">创建</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const nodeId = {{ node.id }};
+        const nodeType = '{{ node.node_type }}';
+        let saveTimeout = null;
+        let isSaving = false;
+        let currentView = 'list';
+        let noteMode = 'edit';
+
+        const titleInput = document.getElementById('titleInput');
+        const saveIndicator = document.getElementById('saveIndicator');
+        const tagsContainer = document.getElementById('tagsContainer');
+        const isCompletedCheckbox = document.getElementById('isCompleted');
+        const dueDateInput = document.getElementById('dueDate');
+        const noteContentInput = document.getElementById('noteContentInput');
+        const notePreview = document.getElementById('notePreview');
+        const noteToolbar = document.getElementById('noteToolbar');
+        
+        const taskList = document.getElementById('taskList');
+        const krList = document.getElementById('krList');
+        const krListSection = document.getElementById('krListSection');
+        const krGanttSection = document.getElementById('krGanttSection');
+        const ganttContainer = document.getElementById('ganttContainer');
+        const addTaskBtn = document.getElementById('addTaskBtn');
+        const addKrBtn = document.getElementById('addKrBtn');
+        const objectiveInput = document.getElementById('objectiveInput');
+
+        let taskItems = [];
+        let krItems = [];
+        let currentTagIds = [{% for tag in node.tags %}{{ tag.id }}{% if not loop.last %},{% endif %}{% endfor %}];
+
+        function parseOkrContent(content) {
+            const parts = content.split('### Key Results');
+            const objective = parts[0].replace('### Objective（目标）', '').trim();
+            
+            let krs = [];
+            if (parts.length > 1) {
+                const krSection = parts[1].replace('（关键结果）', '').trim();
+                const lines = krSection.split('\n');
+                krs = lines.filter(line => line.trim()).map((line, index) => {
+                    let content = line.trim();
+                    let completed = false;
+                    let startDate = null;
+                    let endDate = null;
+                    let weight = 0.33;
+                    let tasks = [];
+                    
+                    const dateMatch = content.match(/\| start:([^|]+)\| end:([^\s]+)/);
+                    if (dateMatch) {
+                        startDate = dateMatch[1].trim();
+                        endDate = dateMatch[2].trim();
+                        content = content.substring(0, content.indexOf('| start:')).trim();
+                    }
+                    
+                    const weightMatch = content.match(/\| weight:([\d.]+)/);
+                    if (weightMatch) {
+                        weight = parseFloat(weightMatch[1]);
+                        content = content.substring(0, content.indexOf('| weight:')).trim();
+                    }
+                    
+                    const tasksMatch = content.match(/\| tasks:\[([^\]]*)\]/);
+                    if (tasksMatch) {
+                        const tasksStr = tasksMatch[1].trim();
+                        if (tasksStr) {
+                            tasks = tasksStr.split(',').map(t => parseInt(t.trim())).filter(t => !isNaN(t));
+                        }
+                        content = content.substring(0, content.indexOf('| tasks:')).trim();
+                    }
+                    
+                    if (content.startsWith('1.') || content.startsWith('2.') || content.startsWith('3.') || 
+                        content.startsWith('4.') || content.startsWith('5.') || content.startsWith('6.')) {
+                        content = content.substring(3).trim();
+                    }
+                    
+                    if (content.startsWith('[x]') || content.startsWith('[X]')) {
+                        completed = true;
+                        content = content.substring(3).trim();
+                    } else if (content.startsWith('[ ]')) {
+                        content = content.substring(3).trim();
+                    }
+                    
+                    return {
+                        id: Date.now() + index,
+                        content: content,
+                        completed: completed,
+                        startDate: startDate,
+                        endDate: endDate,
+                        weight: weight,
+                        tasks: tasks,
+                        progress: 0
+                    };
+                });
+            }
+            
+            const totalWeight = krs.reduce((sum, kr) => sum + kr.weight, 0);
+            if (totalWeight > 0 && totalWeight !== 1) {
+                krs = krs.map(kr => ({
+                    ...kr,
+                    weight: kr.weight / totalWeight
+                }));
+            }
+            
+            return { objective, krs };
+        }
+
+        function parseTaskContent(content) {
+            if (!content || !content.trim()) {
+                return [];
+            }
+            
+            const lines = content.split('\n');
+            return lines.filter(line => line.trim()).map((line, index) => {
+                let content = line.trim();
+                let completed = false;
+                
+                if (content.startsWith('[x]') || content.startsWith('[X]')) {
+                    completed = true;
+                    content = content.substring(3).trim();
+                } else if (content.startsWith('[ ]')) {
+                    content = content.substring(3).trim();
+                }
+                
+                return {
+                    id: Date.now() + index,
+                    content: content,
+                    completed: completed
+                };
+            });
+        }
+
+        function generateDateRange() {
+            const dates = [];
+            const today = new Date();
+            const startDate = new Date(today);
+            startDate.setDate(startDate.getDate() - 7);
+            
+            for (let i = 0; i < 21; i++) {
+                const date = new Date(startDate);
+                date.setDate(date.getDate() + i);
+                dates.push({
+                    date: date,
+                    dateStr: date.toISOString().split('T')[0],
+                    day: date.getDate(),
+                    weekday: date.getDay(),
+                    isToday: date.toDateString() === today.toDateString()
+                });
+            }
+            return dates;
+        }
+
+        function renderGantt() {
+            if (!ganttContainer) return;
+            
+            const dates = generateDateRange();
+            const krsWithDates = krItems.filter(kr => kr.startDate && kr.endDate);
+            
+            if (krsWithDates.length === 0) {
+                ganttContainer.innerHTML = `
+                    <div class="gantt-empty">
+                        暂无带有日期的关键结果<br>
+                        <small style="font-size:12px;">请在列表视图中为关键结果设置开始和结束日期</small>
+                    </div>
+                `;
+                return;
+            }
+
+            const timelineStartDate = new Date(dates[0].dateStr);
+            const timelineEndDate = new Date(dates[dates.length - 1].dateStr);
+
+            let html = `
+                <div class="gantt-header">
+                    <div class="gantt-title-col">关键结果</div>
+                    <div class="gantt-timeline">
+                        ${dates.map(d => `
+                            <div class="gantt-day ${d.isToday ? 'today' : ''} ${(d.weekday === 0 || d.weekday === 6) ? 'weekend' : ''}">
+                                ${d.day}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            krsWithDates.forEach((kr, index) => {
+                const krStartDate = new Date(kr.startDate);
+                const krEndDate = new Date(kr.endDate);
+
+                if (krEndDate < timelineStartDate || krStartDate > timelineEndDate) {
+                    return;
+                }
+
+                let startIdx = dates.findIndex(d => d.dateStr === kr.startDate);
+                let endIdx = dates.findIndex(d => d.dateStr === kr.endDate);
+
+                if (startIdx === -1) {
+                    if (krStartDate < timelineStartDate) {
+                        startIdx = 0;
+                    } else {
+                        for (let i = 0; i < dates.length; i++) {
+                            const currentDate = new Date(dates[i].dateStr);
+                            if (currentDate >= krStartDate) {
+                                startIdx = i;
+                                break;
+                            }
+                        }
+                        if (startIdx === -1) startIdx = 0;
+                    }
+                }
+
+                if (endIdx === -1) {
+                    if (krEndDate > timelineEndDate) {
+                        endIdx = dates.length - 1;
+                    } else {
+                        for (let i = dates.length - 1; i >= 0; i--) {
+                            const currentDate = new Date(dates[i].dateStr);
+                            if (currentDate <= krEndDate) {
+                                endIdx = i;
+                                break;
+                            }
+                        }
+                        if (endIdx === -1) endIdx = dates.length - 1;
+                    }
+                }
+
+                if (startIdx > endIdx) {
+                    const temp = startIdx;
+                    startIdx = endIdx;
+                    endIdx = temp;
+                }
+                
+                const startPercent = (startIdx / dates.length) * 100;
+                const widthPercent = ((endIdx - startIdx + 1) / dates.length) * 100;
+                
+                html += `
+                    <div class="gantt-row">
+                        <div class="gantt-label-col ${kr.completed ? 'completed' : ''}">
+                            ${kr.content.length > 20 ? kr.content.substring(0, 20) + '...' : kr.content}
+                        </div>
+                        <div class="gantt-bar-col">
+                            <div class="gantt-bar-wrapper">
+                                <div class="gantt-bar ${kr.completed ? 'completed' : ''}"
+                                     style="left: ${startPercent}%; width: ${widthPercent}%;"
+                                     title="${kr.content} (${kr.startDate} ~ ${kr.endDate})">
+                                    ${Math.round(widthPercent) > 5 ? `${Math.round(widthPercent)}%` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            ganttContainer.innerHTML = html;
+        }
+
+        function switchView(view) {
+            if (!krListSection || !krGanttSection) return;
+            
+            const viewListBtn = document.getElementById('viewListBtn');
+            const viewGanttBtn = document.getElementById('viewGanttBtn');
+            
+            currentView = view;
+            
+            if (view === 'list') {
+                krListSection.classList.remove('hidden');
+                krGanttSection.classList.add('hidden');
+                if (viewListBtn) viewListBtn.classList.add('active');
+                if (viewGanttBtn) viewGanttBtn.classList.remove('active');
+            } else {
+                krListSection.classList.add('hidden');
+                krGanttSection.classList.remove('hidden');
+                if (viewListBtn) viewListBtn.classList.remove('active');
+                if (viewGanttBtn) viewGanttBtn.classList.add('active');
+                renderGantt();
+            }
+        }
+
+        function renderMarkdown() {
+            if (!noteContentInput || !notePreview) return;
+            
+            const content = noteContentInput.value;
+            if (typeof marked !== 'undefined') {
+                try {
+                    notePreview.innerHTML = marked.parse(content);
+                } catch (e) {
+                    notePreview.innerHTML = '<p style="color: #c07070;">Markdown 解析错误</p>';
+                }
+            } else {
+                notePreview.innerHTML = '<p>请确保 marked.js 已加载</p>';
+            }
+        }
+
+        function updatePreview() {
+            if (noteMode === 'split' || noteMode === 'preview') {
+                renderMarkdown();
+            }
+        }
+
+        function switchNoteMode(mode) {
+            if (!noteContentInput || !notePreview) return;
+            
+            noteMode = mode;
+            const noteContainer = document.getElementById('noteContainer');
+            const viewModeBtns = document.querySelectorAll('.view-mode-btn');
+            
+            viewModeBtns.forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.mode === mode) {
+                    btn.classList.add('active');
+                }
+            });
+
+            if (noteContainer) {
+                noteContainer.classList.remove('note-split-container');
+            }
+            noteContentInput.classList.remove('hidden');
+            notePreview.classList.remove('hidden');
+
+            if (mode === 'edit') {
+                if (noteContainer) {
+                    noteContainer.classList.remove('note-split-container');
+                }
+                noteContentInput.classList.remove('hidden');
+                notePreview.classList.add('hidden');
+            } else if (mode === 'split') {
+                if (noteContainer) {
+                    noteContainer.classList.add('note-split-container');
+                }
+                noteContentInput.classList.remove('hidden');
+                notePreview.classList.remove('hidden');
+                noteContentInput.classList.add('note-split-pane');
+                notePreview.classList.add('note-split-pane');
+                renderMarkdown();
+            } else if (mode === 'preview') {
+                if (noteContainer) {
+                    noteContainer.classList.remove('note-split-container');
+                }
+                noteContentInput.classList.add('hidden');
+                notePreview.classList.remove('hidden');
+                renderMarkdown();
+            }
+        }
+
+        function getSelectionRange(textarea) {
+            return {
+                start: textarea.selectionStart,
+                end: textarea.selectionEnd
+            };
+        }
+
+        function setSelectionRange(textarea, start, end) {
+            textarea.focus();
+            textarea.setSelectionRange(start, end);
+        }
+
+        function insertFormat(textarea, before, after = '') {
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+            const selectedText = textarea.value.substring(start, end);
+            const newText = textarea.value.substring(0, start) + before + selectedText + after + textarea.value.substring(end);
+            
+            textarea.value = newText;
+            
+            if (selectedText) {
+                setSelectionRange(textarea, start + before.length, start + before.length + selectedText.length);
+            } else {
+                setSelectionRange(textarea, start + before.length, start + before.length);
+            }
+            
+            textarea.dispatchEvent(new Event('input'));
+        }
+
+        function applyFormat(action) {
+            if (!noteContentInput) return;
+            
+            const formats = {
+                bold: { before: '**', after: '**' },
+                italic: { before: '*', after: '*' },
+                underline: { before: '<u>', after: '</u>' },
+                strikethrough: { before: '~~', after: '~~' },
+                h1: { before: '# ', after: '' },
+                h2: { before: '## ', after: '' },
+                h3: { before: '### ', after: '' },
+                list: { before: '- ', after: '' },
+                link: { before: '[', after: '](url)' },
+                code: { before: '`', after: '`' }
+            };
+
+            const format = formats[action];
+            if (format) {
+                noteContentInput.focus();
+                insertFormat(noteContentInput, format.before, format.after);
+                hideFloatingToolbar();
+            }
+        }
+
+        function getTextareaSelectionRect(textarea) {
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+            
+            if (start === end) return null;
+            
+            const textareaRect = textarea.getBoundingClientRect();
+            const computed = window.getComputedStyle(textarea);
+            const lineHeight = parseInt(computed.lineHeight) || 24;
+            const paddingTop = parseInt(computed.paddingTop) || 0;
+            const paddingLeft = parseInt(computed.paddingLeft) || 0;
+            const scrollTop = textarea.scrollTop;
+            
+            const textBefore = textarea.value.substring(0, start);
+            const lines = textBefore.split('\n');
+            const lineNumber = lines.length;
+            const lastLineLength = lines[lines.length - 1].length;
+            
+            const avgCharWidth = 8;
+            const startX = paddingLeft + lastLineLength * avgCharWidth;
+            const startY = paddingTop + (lineNumber - 1) * lineHeight - scrollTop;
+            
+            const selectionLeft = textareaRect.left + Math.min(startX, textareaRect.width / 2);
+            const selectionTop = textareaRect.top + Math.max(startY, 0);
+            
+            return {
+                top: selectionTop,
+                left: textareaRect.left + textareaRect.width / 2,
+                right: textareaRect.left + textareaRect.width / 2 + 100,
+                bottom: selectionTop + lineHeight,
+                width: 100,
+                height: lineHeight
+            };
+        }
+
+        function showFloatingToolbar() {
+            if (!noteContentInput || noteMode === 'preview') return;
+            
+            const start = noteContentInput.selectionStart;
+            const end = noteContentInput.selectionEnd;
+            
+            if (start === end) {
+                hideFloatingToolbar();
+                return;
+            }
+
+            const selectedText = noteContentInput.value.substring(start, end).trim();
+            if (!selectedText) {
+                hideFloatingToolbar();
+                return;
+            }
+
+            const toolbar = document.getElementById('floatingToolbar');
+            if (!toolbar) return;
+
+            const textareaRect = noteContentInput.getBoundingClientRect();
+            
+            toolbar.style.display = 'none';
+            toolbar.classList.remove('show');
+            
+            toolbar.style.display = 'flex';
+            toolbar.style.visibility = 'hidden';
+            
+            const toolbarRect = toolbar.getBoundingClientRect();
+            
+            const viewportWidth = window.innerWidth;
+            const viewportHeight = window.innerHeight;
+            const padding = 16;
+            
+            const selectionCenterX = textareaRect.left + textareaRect.width / 2;
+            
+            let finalLeft = selectionCenterX - toolbarRect.width / 2;
+            let finalTop = textareaRect.top - toolbarRect.height - 16;
+            
+            if (finalLeft < padding) {
+                finalLeft = padding;
+            }
+            if (finalLeft + toolbarRect.width > viewportWidth - padding) {
+                finalLeft = viewportWidth - toolbarRect.width - padding;
+            }
+            
+            if (finalTop < padding) {
+                finalTop = textareaRect.bottom + 16;
+            }
+            
+            if (finalTop + toolbarRect.height > viewportHeight - padding) {
+                finalTop = viewportHeight - toolbarRect.height - padding;
+            }
+            
+            toolbar.style.left = `${finalLeft}px`;
+            toolbar.style.top = `${finalTop}px`;
+            toolbar.style.visibility = 'visible';
+            toolbar.classList.add('show');
+        }
+
+        function hideFloatingToolbar() {
+            const toolbar = document.getElementById('floatingToolbar');
+            if (toolbar) {
+                toolbar.style.display = 'none';
+                toolbar.classList.remove('show');
+            }
+        }
+
+        function updateToolbarPosition() {
+            const toolbar = document.getElementById('floatingToolbar');
+            if (toolbar && toolbar.classList.contains('show')) {
+                showFloatingToolbar();
+            }
+        }
+
+        function checkSelection() {
+            if (!noteContentInput) return;
+            
+            const start = noteContentInput.selectionStart;
+            const end = noteContentInput.selectionEnd;
+            
+            if (start === end) {
+                hideFloatingToolbar();
+            } else {
+                const selectedText = noteContentInput.value.substring(start, end).trim();
+                if (selectedText) {
+                    showFloatingToolbar();
+                } else {
+                    hideFloatingToolbar();
+                }
+            }
+        }
+
+        function getCaretCoordinates(textarea, position) {
+            return { left: 0, top: 0 };
+        }
+
+        function init() {
+            if (nodeType === 'okr') {
+                const okrData = parseOkrContent(`{{ node.content|replace('\n', '\\n')|replace('"', '\\"') }}`);
+                krItems = okrData.krs;
+                renderKrList();
+            } else if (nodeType === 'task') {
+                taskItems = parseTaskContent(`{{ node.content|replace('\n', '\\n')|replace('"', '\\"') }}`);
+                renderTaskList();
+            }
+            bindEvents();
+        }
+
+        function renderTaskList() {
+            if (!taskList) return;
+
+            if (taskItems.length === 0) {
+                taskList.innerHTML = '<div class="empty-hint">暂无任务，点击下方按钮添加</div>';
+                return;
+            }
+
+            taskList.innerHTML = '';
+            taskItems.forEach((task, index) => {
+                const taskItem = document.createElement('div');
+                taskItem.className = `task-item${task.completed ? ' completed' : ''}`;
+                taskItem.dataset.taskId = task.id;
+                
+                taskItem.innerHTML = `
+                    <div class="task-item-header">
+                        <div class="task-checkbox-container">
+                            <input type="checkbox" class="task-checkbox" 
+                                   ${task.completed ? 'checked' : ''}
+                                   data-index="${index}">
+                        </div>
+                        <div class="task-content">
+                            <textarea class="task-content-input" 
+                                      placeholder="输入任务内容..."
+                                      data-index="${index}"
+                                      rows="1">${task.content}</textarea>
+                        </div>
+                        <button class="task-delete-btn" data-index="${index}">
+                            删除
+                        </button>
+                    </div>
+                `;
+                
+                taskList.appendChild(taskItem);
+            });
+
+            bindTaskListEvents('task');
+        }
+
+        function renderKrList() {
+            if (!krList) return;
+
+            if (krItems.length === 0) {
+                krList.innerHTML = '<div class="empty-hint">暂无关键结果，点击下方按钮添加</div>';
+                return;
+            }
+
+            krList.innerHTML = '';
+            krItems.forEach((kr, index) => {
+                const krItem = document.createElement('div');
+                krItem.className = `task-item${kr.completed ? ' completed' : ''}`;
+                krItem.dataset.krId = kr.id;
+                
+                krItem.innerHTML = `
+                    <div class="task-item-header">
+                        <div class="task-checkbox-container">
+                            <input type="checkbox" class="task-checkbox" 
+                                   ${kr.completed ? 'checked' : ''}
+                                   data-index="${index}">
+                        </div>
+                        <div class="task-content">
+                            <textarea class="task-content-input" 
+                                      placeholder="输入关键结果..."
+                                      data-index="${index}"
+                                      rows="1">${kr.content}</textarea>
+                        </div>
+                        <button class="task-delete-btn" data-index="${index}">
+                            删除
+                        </button>
+                    </div>
+                    <div class="task-date-section">
+                        <div class="date-input-group">
+                            <label>开始:</label>
+                            <input type="date" class="date-input" 
+                                   data-index="${index}"
+                                   data-type="start"
+                                   value="${kr.startDate || ''}">
+                        </div>
+                        <div class="date-input-group">
+                            <label>结束:</label>
+                            <input type="date" class="date-input" 
+                                   data-index="${index}"
+                                   data-type="end"
+                                   value="${kr.endDate || ''}">
+                        </div>
+                    </div>
+                `;
+                
+                krList.appendChild(krItem);
+            });
+
+            bindTaskListEvents('kr');
+        }
+
+        function bindTaskListEvents(type) {
+            const list = type === 'kr' ? krList : taskList;
+            const items = type === 'kr' ? krItems : taskItems;
+            
+            if (!list) return;
+
+            document.querySelectorAll('.task-checkbox').forEach(checkbox => {
+                checkbox.addEventListener('change', (e) => {
+                    const index = parseInt(e.target.dataset.index);
+                    items[index].completed = e.target.checked;
+                    
+                    const taskItem = e.target.closest('.task-item');
+                    if (e.target.checked) {
+                        taskItem.classList.add('completed');
+                    } else {
+                        taskItem.classList.remove('completed');
+                    }
+                    
+                    autoSave();
+                });
+            });
+
+            document.querySelectorAll('.task-content-input').forEach(input => {
+                input.addEventListener('input', (e) => {
+                    const index = parseInt(e.target.dataset.index);
+                    items[index].content = e.target.value;
+                    autoSave();
+                });
+                
+                input.addEventListener('input', (e) => {
+                    e.target.style.height = 'auto';
+                    e.target.style.height = (e.target.scrollHeight) + 'px';
+                });
+                
+                input.style.height = 'auto';
+                input.style.height = (input.scrollHeight) + 'px';
+            });
+
+            document.querySelectorAll('.task-delete-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const index = parseInt(e.target.dataset.index);
+                    items.splice(index, 1);
+                    if (type === 'kr') {
+                        renderKrList();
+                    } else {
+                        renderTaskList();
+                    }
+                    autoSave();
+                });
+            });
+
+            if (type === 'kr') {
+                document.querySelectorAll('.date-input').forEach(input => {
+                    input.addEventListener('change', (e) => {
+                        const index = parseInt(e.target.dataset.index);
+                        const dateType = e.target.dataset.type;
+                        
+                        if (dateType === 'start') {
+                            items[index].startDate = e.target.value || null;
+                        } else {
+                            items[index].endDate = e.target.value || null;
+                        }
+                        autoSave();
+                    });
+                });
+            }
+        }
+
+        function updateSaveStatus(status) {
+            saveIndicator.className = 'save-indicator show ' + status;
+            if (status === 'saving') {
+                saveIndicator.innerHTML = '<span>⋯</span><span>保存中...</span>';
+            } else {
+                saveIndicator.innerHTML = '<span>✓</span><span>已保存</span>';
+            }
+            
+            setTimeout(() => {
+                saveIndicator.classList.remove('show');
+            }, 2000);
+        }
+
+        function buildContent() {
+            if (nodeType === 'okr') {
+                const objective = objectiveInput ? objectiveInput.value.trim() : '';
+                const krStrings = krItems.map(kr => {
+                    const checkbox = kr.completed ? '[x]' : '[ ]';
+                    let str = `${checkbox} ${kr.content}`;
+                    if (kr.startDate && kr.endDate) {
+                        str += ` | start:${kr.startDate}| end:${kr.endDate}`;
+                    }
+                    return str;
+                }).join('\n');
+                
+                return `### Objective（目标）
+${objective}
+
+### Key Results（关键结果）
+${krStrings}`;
+            } else if (nodeType === 'task') {
+                return taskItems.map(task => {
+                    const checkbox = task.completed ? '[x]' : '[ ]';
+                    return `${checkbox} ${task.content}`;
+                }).join('\n');
+            } else if (noteContentInput) {
+                return noteContentInput.value;
+            }
+            return '';
+        }
+
+        function autoSave() {
+            if (saveTimeout) clearTimeout(saveTimeout);
+            updateSaveStatus('saving');
+            saveTimeout = setTimeout(() => saveChanges(), 500);
+        }
+
+        async function saveChanges() {
+            if (isSaving) return;
+            isSaving = true;
+
+            const data = {
+                title: titleInput.value,
+                content: buildContent(),
+                tag_ids: currentTagIds,
+                related_ids: []
+            };
+
+            if (isCompletedCheckbox) data.is_completed = isCompletedCheckbox.checked;
+            if (dueDateInput) data.due_date = dueDateInput.value ? new Date(dueDateInput.value).toISOString() : null;
+
+            try {
+                const response = await fetch(`/api/nodes/${nodeId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                if (response.ok) updateSaveStatus('saved');
+            } catch (error) {
+                console.error('Save failed:', error);
+            }
+
+            isSaving = false;
+        }
+
+        function bindEvents() {
+            if (titleInput) titleInput.addEventListener('input', autoSave);
+            
+            if (noteContentInput) {
+                noteContentInput.addEventListener('input', () => {
+                    autoSave();
+                    updatePreview();
+                });
+                
+                noteContentInput.addEventListener('mouseup', (e) => {
+                    setTimeout(() => checkSelection(), 10);
+                });
+                
+                noteContentInput.addEventListener('keyup', (e) => {
+                    setTimeout(() => checkSelection(), 10);
+                });
+                
+                noteContentInput.addEventListener('mousedown', (e) => {
+                    setTimeout(() => {
+                        const start = noteContentInput.selectionStart;
+                        const end = noteContentInput.selectionEnd;
+                        if (start === end) {
+                            hideFloatingToolbar();
+                        }
+                    }, 50);
+                });
+                
+                noteContentInput.addEventListener('scroll', () => {
+                    updateToolbarPosition();
+                });
+            }
+            
+            document.addEventListener('mousedown', (e) => {
+                const toolbar = document.getElementById('floatingToolbar');
+                const textarea = document.getElementById('noteContentInput');
+                
+                if (toolbar && toolbar.classList.contains('show')) {
+                    const clickedOnToolbar = toolbar.contains(e.target);
+                    const clickedOnTextarea = textarea && textarea.contains(e.target);
+                    
+                    if (!clickedOnToolbar && !clickedOnTextarea) {
+                        hideFloatingToolbar();
+                    }
+                }
+            });
+            
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    hideFloatingToolbar();
+                }
+            });
+            
+            window.addEventListener('resize', () => {
+                updateToolbarPosition();
+            });
+            
+            window.addEventListener('scroll', () => {
+                updateToolbarPosition();
+            }, true);
+            
+            if (objectiveInput) objectiveInput.addEventListener('input', autoSave);
+            if (isCompletedCheckbox) isCompletedCheckbox.addEventListener('change', autoSave);
+            if (dueDateInput) dueDateInput.addEventListener('change', autoSave);
+
+            const viewListBtn = document.getElementById('viewListBtn');
+            const viewGanttBtn = document.getElementById('viewGanttBtn');
+            if (viewListBtn) viewListBtn.addEventListener('click', () => switchView('list'));
+            if (viewGanttBtn) viewGanttBtn.addEventListener('click', () => switchView('gantt'));
+
+            const viewModeBtns = document.querySelectorAll('.view-mode-btn');
+            viewModeBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const mode = btn.dataset.mode;
+                    if (mode) switchNoteMode(mode);
+                });
+            });
+
+            const floatingToolbar = document.getElementById('floatingToolbar');
+            if (floatingToolbar) {
+                const formatBtns = floatingToolbar.querySelectorAll('.format-btn:not(.separator)');
+                formatBtns.forEach(btn => {
+                    btn.addEventListener('mousedown', (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                    });
+                    
+                    btn.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        const action = btn.dataset.action;
+                        if (action) {
+                            applyFormat(action);
+                        }
+                    });
+                });
+            }
+
+            if (addTaskBtn) {
+                addTaskBtn.addEventListener('click', () => {
+                    taskItems.push({
+                        id: Date.now(),
+                        content: '',
+                        completed: false
+                    });
+                    renderTaskList();
+                    autoSave();
+                    
+                    setTimeout(() => {
+                        const newInputs = document.querySelectorAll('.task-list .task-content-input');
+                        if (newInputs.length > 0) {
+                            newInputs[newInputs.length - 1].focus();
+                        }
+                    }, 100);
+                });
+            }
+
+            if (addKrBtn) {
+                addKrBtn.addEventListener('click', () => {
+                    const today = new Date().toISOString().split('T')[0];
+                    const nextWeek = new Date();
+                    nextWeek.setDate(nextWeek.getDate() + 7);
+                    const nextWeekStr = nextWeek.toISOString().split('T')[0];
+                    
+                    krItems.push({
+                        id: Date.now(),
+                        content: '',
+                        completed: false,
+                        startDate: today,
+                        endDate: nextWeekStr
+                    });
+                    renderKrList();
+                    autoSave();
+                    
+                    setTimeout(() => {
+                        const newInputs = document.querySelectorAll('.task-list .task-content-input');
+                        if (newInputs.length > 0) {
+                            newInputs[newInputs.length - 1].focus();
+                        }
+                    }, 100);
+                });
+            }
+
+            document.querySelectorAll('.tag-chip').forEach(tag => {
+                tag.addEventListener('click', () => {
+                    const tagId = parseInt(tag.dataset.tagId);
+                    const index = currentTagIds.indexOf(tagId);
+
+                    if (index > -1) {
+                        currentTagIds.splice(index, 1);
+                        tag.classList.remove('active');
+                        tag.style.background = '';
+                    } else {
+                        currentTagIds.push(tagId);
+                        tag.classList.add('active');
+                        const color = getComputedStyle(tag).backgroundColor;
+                        tag.style.background = color;
+                    }
+                    autoSave();
+                });
+            });
+
+            const backBtn = document.getElementById('backBtn');
+            if (backBtn) {
+                backBtn.addEventListener('click', () => {
+                    window.location.href = '/';
+                });
+            }
+
+            const deleteBtn = document.getElementById('deleteBtn');
+            const deleteModal = document.getElementById('deleteModal');
+            if (deleteBtn && deleteModal) {
+                deleteBtn.addEventListener('click', () => {
+                    deleteModal.classList.add('show');
+                });
+            }
+
+            const closeDeleteModal = document.getElementById('closeDeleteModal');
+            const cancelDelete = document.getElementById('cancelDelete');
+            const confirmDelete = document.getElementById('confirmDelete');
+
+            if (closeDeleteModal) closeDeleteModal.addEventListener('click', () => deleteModal.classList.remove('show'));
+            if (cancelDelete) cancelDelete.addEventListener('click', () => deleteModal.classList.remove('show'));
+            
+            if (confirmDelete) {
+                confirmDelete.addEventListener('click', async () => {
+                    try {
+                        await fetch(`/api/nodes/${nodeId}`, { method: 'DELETE' });
+                        window.location.href = '/';
+                    } catch (error) {
+                        console.error('Delete failed:', error);
+                    }
+                });
+            }
+
+            const tagModal = document.getElementById('tagModal');
+            const addTagBtnEl = document.getElementById('addTagBtn');
+            const newTagName = document.getElementById('newTagName');
+            const closeTagModal = document.getElementById('closeTagModal');
+            const cancelTag = document.getElementById('cancelTag');
+            const confirmTag = document.getElementById('confirmTag');
+
+            if (addTagBtnEl && tagModal) {
+                addTagBtnEl.addEventListener('click', () => {
+                    newTagName.value = '';
+                    tagModal.classList.add('show');
+                    newTagName.focus();
+                });
+            }
+
+            if (closeTagModal) closeTagModal.addEventListener('click', () => tagModal.classList.remove('show'));
+            if (cancelTag) cancelTag.addEventListener('click', () => tagModal.classList.remove('show'));
+            
+            if (confirmTag) {
+                confirmTag.addEventListener('click', async () => {
+                    const name = newTagName.value.trim();
+                    if (!name) return;
+                    try {
+                        const response = await fetch('/api/tags', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ name })
+                        });
+                        if (response.ok) {
+                            window.location.reload();
+                        } else {
+                            const error = await response.json();
+                            alert(error.error || '创建失败');
+                        }
+                    } catch (error) {
+                        console.error('Create tag failed:', error);
+                    }
+                });
+            }
+
+            if (newTagName) {
+                newTagName.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') confirmTag.click();
+                });
+            }
+
+            if (deleteModal) {
+                deleteModal.addEventListener('click', (e) => {
+                    if (e.target === deleteModal) deleteModal.classList.remove('show');
+                });
+            }
+            
+            if (tagModal) {
+                tagModal.addEventListener('click', (e) => {
+                    if (e.target === tagModal) tagModal.classList.remove('show');
+                });
+            }
+
+            if (noteContentInput) {
+                noteContentInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Tab') {
+                        e.preventDefault();
+                        const start = noteContentInput.selectionStart;
+                        const end = noteContentInput.selectionEnd;
+                        noteContentInput.value = noteContentInput.value.substring(0, start) + '    ' + noteContentInput.value.substring(end);
+                        noteContentInput.selectionStart = noteContentInput.selectionEnd = start + 4;
+                        autoSave();
+                    }
+                });
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>
