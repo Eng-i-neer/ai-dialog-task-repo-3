@@ -1364,6 +1364,98 @@
         </div>
     </div>
 
+    <div class="modal" id="taskSelectorModal">
+        <div class="modal-box" style="max-width: 480px; max-height: 80vh; display: flex; flex-direction: column;">
+            <div class="modal-box-header">
+                <h3>🔗 选择关联任务</h3>
+                <button class="modal-close" id="closeTaskSelector">&times;</button>
+            </div>
+            <p class="modal-body-text">
+                选择要关联到这个关键结果的任务节点。当任务完成时，关键结果的进度会自动更新。
+            </p>
+            <div id="taskSelectorList" style="flex: 1; overflow-y: auto; margin-bottom: 16px; border: 1px solid #e0ddd8; border-radius: 12px; padding: 8px;">
+                <div class="loading" style="text-align: center; padding: 20px; color: var(--outline-light);">加载中...</div>
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn cancel" id="cancelTaskSelector">取消</button>
+                <button class="modal-btn primary" id="confirmTaskSelector">确认选择</button>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .task-selector-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-bottom: 4px;
+        }
+
+        .task-selector-item:hover {
+            background: var(--hover-bg);
+        }
+
+        .task-selector-item.selected {
+            background: var(--lavender);
+            border: 2px solid #c0b0d0;
+        }
+
+        .task-selector-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .task-selector-info {
+            flex: 1;
+        }
+
+        .task-selector-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--outline);
+        }
+
+        .task-selector-meta {
+            font-size: 12px;
+            color: var(--outline-light);
+            margin-top: 2px;
+        }
+
+        .task-selector-status {
+            padding: 2px 8px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .task-selector-status.completed {
+            background: var(--mint);
+            color: #2d6b4e;
+        }
+
+        .task-selector-status.pending {
+            background: var(--cream);
+            color: #6b5a2d;
+        }
+
+        .no-tasks-message {
+            text-align: center;
+            padding: 20px;
+            color: var(--outline-light);
+            font-size: 14px;
+        }
+
+        .no-tasks-message .icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+    </style>
+
     <script>
         const nodeId = {{ node.id }};
         const nodeType = '{{ node.node_type }}';
@@ -2071,8 +2163,114 @@
             });
         }
 
-        function showTaskSelector(krIndex) {
-            alert('请在首页创建任务节点，然后在此处关联。\n\n当前功能：权重设置已完成，任务关联功能将在后续版本中完善。');
+        let currentKrIndex = -1;
+        let selectedTaskIds = [];
+
+        async function showTaskSelector(krIndex) {
+            currentKrIndex = krIndex;
+            
+            if (krIndex >= 0 && krIndex < krItems.length) {
+                selectedTaskIds = [...(krItems[krIndex].tasks || [])];
+            } else {
+                selectedTaskIds = [];
+            }
+            
+            const modal = document.getElementById('taskSelectorModal');
+            const taskListEl = document.getElementById('taskSelectorList');
+            
+            modal.classList.add('show');
+            taskListEl.innerHTML = '<div class="loading" style="text-align: center; padding: 20px; color: var(--outline-light);">加载中...</div>';
+            
+            try {
+                const response = await fetch('/api/nodes');
+                const nodes = await response.json();
+                
+                const taskNodes = nodes.filter(n => n.node_type === 'task' && n.id !== nodeId);
+                
+                if (taskNodes.length === 0) {
+                    taskListEl.innerHTML = `
+                        <div class="no-tasks-message">
+                            <div class="icon">📋</div>
+                            <div>暂无任务节点</div>
+                            <div style="font-size: 12px; margin-top: 8px; color: var(--outline-light);">
+                                请先在首页创建任务节点
+                            </div>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                taskListEl.innerHTML = '';
+                taskNodes.forEach(task => {
+                    const isSelected = selectedTaskIds.includes(task.id);
+                    const taskItem = document.createElement('div');
+                    taskItem.className = `task-selector-item${isSelected ? ' selected' : ''}`;
+                    taskItem.dataset.taskId = task.id;
+                    
+                    taskItem.innerHTML = `
+                        <input type="checkbox" class="task-selector-checkbox" 
+                               data-task-id="${task.id}" ${isSelected ? 'checked' : ''}>
+                        <div class="task-selector-info">
+                            <div class="task-selector-title">${escapeHtml(task.title)}</div>
+                            <div class="task-selector-meta">
+                                ${task.due_date ? `截止: ${task.due_date.split('T')[0]}` : '无截止日期'}
+                            </div>
+                        </div>
+                        <span class="task-selector-status ${task.is_completed ? 'completed' : 'pending'}">
+                            ${task.is_completed ? '已完成' : '进行中'}
+                        </span>
+                    `;
+                    
+                    taskListEl.appendChild(taskItem);
+                    
+                    const checkbox = taskItem.querySelector('.task-selector-checkbox');
+                    checkbox.addEventListener('change', (e) => {
+                        const taskId = parseInt(e.target.dataset.taskId);
+                        if (e.target.checked) {
+                            if (!selectedTaskIds.includes(taskId)) {
+                                selectedTaskIds.push(taskId);
+                            }
+                            taskItem.classList.add('selected');
+                        } else {
+                            selectedTaskIds = selectedTaskIds.filter(id => id !== taskId);
+                            taskItem.classList.remove('selected');
+                        }
+                    });
+                    
+                    taskItem.addEventListener('click', (e) => {
+                        if (e.target === checkbox) return;
+                        checkbox.checked = !checkbox.checked;
+                        checkbox.dispatchEvent(new Event('change'));
+                    });
+                });
+                
+            } catch (error) {
+                console.error('Failed to load tasks:', error);
+                taskListEl.innerHTML = `
+                    <div class="no-tasks-message" style="color: #9a5050;">
+                        <div class="icon">⚠️</div>
+                        <div>加载失败</div>
+                    </div>
+                `;
+            }
+        }
+
+        function hideTaskSelector() {
+            const modal = document.getElementById('taskSelectorModal');
+            if (modal) {
+                modal.classList.remove('show');
+            }
+            currentKrIndex = -1;
+            selectedTaskIds = [];
+        }
+
+        function confirmTaskSelection() {
+            if (currentKrIndex >= 0 && currentKrIndex < krItems.length) {
+                krItems[currentKrIndex].tasks = [...selectedTaskIds];
+                renderKrList();
+                autoSave();
+            }
+            hideTaskSelector();
         }
 
         function bindTaskListEvents(type) {
@@ -2471,6 +2669,21 @@ ${krStrings}`;
             if (tagModal) {
                 tagModal.addEventListener('click', (e) => {
                     if (e.target === tagModal) tagModal.classList.remove('show');
+                });
+            }
+
+            const taskSelectorModal = document.getElementById('taskSelectorModal');
+            const closeTaskSelector = document.getElementById('closeTaskSelector');
+            const cancelTaskSelector = document.getElementById('cancelTaskSelector');
+            const confirmTaskSelector = document.getElementById('confirmTaskSelector');
+
+            if (closeTaskSelector) closeTaskSelector.addEventListener('click', hideTaskSelector);
+            if (cancelTaskSelector) cancelTaskSelector.addEventListener('click', hideTaskSelector);
+            if (confirmTaskSelector) confirmTaskSelector.addEventListener('click', confirmTaskSelection);
+
+            if (taskSelectorModal) {
+                taskSelectorModal.addEventListener('click', (e) => {
+                    if (e.target === taskSelectorModal) hideTaskSelector();
                 });
             }
 
