@@ -642,6 +642,9 @@
             font-size: 15px;
             line-height: 1.8;
             color: var(--outline);
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            word-break: break-word;
         }
 
         .note-preview h1, .note-preview h2, .note-preview h3 {
@@ -682,29 +685,30 @@
             background: var(--card-bg);
             border-radius: 12px;
             box-shadow: 0 4px 20px rgba(0,0,0,0.15);
-            padding: 6px 8px;
-            gap: 2px;
+            padding: 8px 10px;
+            gap: 4px 6px;
             z-index: 99999;
             border: 2px solid #e0ddd8;
+            flex-wrap: wrap;
+            max-width: 320px;
+            justify-content: center;
         }
 
         .floating-toolbar.show {
             display: flex;
         }
 
-
-
         .floating-toolbar .format-btn {
-            padding: 8px 12px;
+            padding: 6px 10px;
             border: none;
             background: transparent;
-            border-radius: 8px;
-            font-size: 13px;
+            border-radius: 6px;
+            font-size: 12px;
             font-weight: 700;
             cursor: pointer;
             color: var(--outline);
             transition: all 0.2s;
-            min-width: 36px;
+            min-width: 32px;
         }
 
         .floating-toolbar .format-btn:hover {
@@ -719,7 +723,7 @@
             width: 1px;
             min-width: 1px;
             padding: 0;
-            margin: 6px 2px;
+            margin: 4px 2px;
             background: #e0ddd8;
         }
 
@@ -1649,62 +1653,32 @@
             
             if (start === end) return null;
             
-            const computed = window.getComputedStyle(textarea);
-            const mirror = document.createElement('div');
-            
-            mirror.style.cssText = `
-                position: absolute;
-                visibility: hidden;
-                white-space: pre-wrap;
-                word-wrap: break-word;
-                overflow-wrap: break-word;
-                font-family: ${computed.fontFamily};
-                font-size: ${computed.fontSize};
-                line-height: ${computed.lineHeight};
-                padding: ${computed.padding};
-                border: ${computed.border};
-                width: ${textarea.clientWidth}px;
-                max-height: none;
-                box-sizing: border-box;
-                overflow: hidden;
-            `;
-
-            const textBefore = textarea.value.substring(0, start);
-            const textSelection = textarea.value.substring(start, end);
-            const textAfter = textarea.value.substring(end);
-            
-            mirror.textContent = textBefore;
-            
-            const startMarker = document.createElement('span');
-            startMarker.textContent = textSelection || '|';
-            startMarker.style.display = 'inline';
-            startMarker.id = 'start-marker-temp';
-            mirror.appendChild(startMarker);
-            
-            document.body.appendChild(mirror);
-            
             const textareaRect = textarea.getBoundingClientRect();
-            const markerRect = startMarker.getBoundingClientRect();
-            const mirrorRect = mirror.getBoundingClientRect();
-            
-            document.body.removeChild(mirror);
-            
+            const computed = window.getComputedStyle(textarea);
+            const lineHeight = parseInt(computed.lineHeight) || 24;
+            const paddingTop = parseInt(computed.paddingTop) || 0;
+            const paddingLeft = parseInt(computed.paddingLeft) || 0;
             const scrollTop = textarea.scrollTop;
             
-            const relativeTop = markerRect.top - mirrorRect.top - scrollTop;
+            const textBefore = textarea.value.substring(0, start);
+            const lines = textBefore.split('\n');
+            const lineNumber = lines.length;
+            const lastLineLength = lines[lines.length - 1].length;
             
-            const selectionStartX = textareaRect.left + (startMarker.offsetLeft || 0);
-            const selectionStartY = textareaRect.top + relativeTop;
-            const selectionWidth = markerRect.width || 100;
-            const selectionHeight = markerRect.height || parseInt(computed.lineHeight) || 20;
+            const avgCharWidth = 8;
+            const startX = paddingLeft + lastLineLength * avgCharWidth;
+            const startY = paddingTop + (lineNumber - 1) * lineHeight - scrollTop;
+            
+            const selectionLeft = textareaRect.left + Math.min(startX, textareaRect.width / 2);
+            const selectionTop = textareaRect.top + Math.max(startY, 0);
             
             return {
-                top: selectionStartY,
-                left: selectionStartX,
-                right: selectionStartX + selectionWidth,
-                bottom: selectionStartY + selectionHeight,
-                width: selectionWidth,
-                height: selectionHeight
+                top: selectionTop,
+                left: textareaRect.left + textareaRect.width / 2,
+                right: textareaRect.left + textareaRect.width / 2 + 100,
+                bottom: selectionTop + lineHeight,
+                width: 100,
+                height: lineHeight
             };
         }
 
@@ -1728,13 +1702,12 @@
             const toolbar = document.getElementById('floatingToolbar');
             if (!toolbar) return;
 
-            const selectionRect = getTextareaSelectionRect(noteContentInput);
-            if (!selectionRect) {
-                hideFloatingToolbar();
-                return;
-            }
-
-            toolbar.style.display = 'block';
+            const textareaRect = noteContentInput.getBoundingClientRect();
+            
+            toolbar.style.display = 'none';
+            toolbar.classList.remove('show');
+            
+            toolbar.style.display = 'flex';
             toolbar.style.visibility = 'hidden';
             
             const toolbarRect = toolbar.getBoundingClientRect();
@@ -1743,10 +1716,10 @@
             const viewportHeight = window.innerHeight;
             const padding = 16;
             
-            const selectionCenterX = (selectionRect.left + selectionRect.right) / 2;
+            const selectionCenterX = textareaRect.left + textareaRect.width / 2;
             
             let finalLeft = selectionCenterX - toolbarRect.width / 2;
-            let finalTop = selectionRect.top - toolbarRect.height - 12;
+            let finalTop = textareaRect.top - toolbarRect.height - 16;
             
             if (finalLeft < padding) {
                 finalLeft = padding;
@@ -1756,7 +1729,7 @@
             }
             
             if (finalTop < padding) {
-                finalTop = selectionRect.bottom + 12;
+                finalTop = textareaRect.bottom + 16;
             }
             
             if (finalTop + toolbarRect.height > viewportHeight - padding) {
