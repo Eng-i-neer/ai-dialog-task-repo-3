@@ -2,6 +2,7 @@ from datetime import datetime
 from flask import Flask, render_template, request, redirect, url_for, jsonify
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy.orm import relationship
+import json
 
 app = Flask(__name__)
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///nodes.db'
@@ -38,6 +39,9 @@ class Node(db.Model):
     is_completed = db.Column(db.Boolean, default=False)
     due_date = db.Column(db.DateTime, nullable=True)
     
+    progress = db.Column(db.Float, default=0.0)
+    metadata_json = db.Column(db.Text, default='{}')
+    
     tags = relationship('Tag', secondary=node_tags, backref='nodes')
     related_to = relationship(
         'Node', 
@@ -46,6 +50,17 @@ class Node(db.Model):
         secondaryjoin='Node.id == node_relations.c.to_node_id',
         backref='related_from'
     )
+    
+    @property
+    def metadata(self):
+        try:
+            return json.loads(self.metadata_json or '{}')
+        except:
+            return {}
+    
+    @metadata.setter
+    def metadata(self, value):
+        self.metadata_json = json.dumps(value, ensure_ascii=False)
 
 def init_db():
     with app.app_context():
@@ -302,3 +317,269 @@ def node_detail(node_id):
 if __name__ == '__main__':
     init_db()
     app.run(debug=False, port=5000)
+
+def calculate_kr_progress(kr_data, all_nodes):
+    task_ids = kr_data.get('tasks', [])
+    if not task_ids:
+        return 1.0 if kr_data.get('is_completed', False) else 0.0
+    
+    completed_count = 0
+    for task_id in task_ids:
+        for node in all_nodes:
+            if node.id == task_id and node.node_type == 'task':
+                if node.is_completed:
+                    completed_count += 1
+                break
+    
+    return completed_count / len(task_ids) if task_ids else 0.0
+
+def calculate_okr_overall_progress(okr_node):
+    if okr_node.node_type != 'okr':
+        return 0.0
+    
+    metadata = okr_node.metadata
+    key_results = metadata.get('key_results', [])
+    if not key_results:
+        return 1.0 if okr_node.is_completed else 0.0
+    
+    all_nodes = Node.query.all()
+    
+    total_weight = 0.0
+    weighted_progress = 0.0
+    
+    for kr in key_results:
+        weight = kr.get('weight', 0.0)
+        total_weight += weight
+        
+        kr_progress = kr.get('progress', 0.0)
+        if not kr.get('tasks'):
+            kr_progress = 1.0 if kr.get('is_completed', False) else 0.0
+        
+        weighted_progress += kr_progress * weight
+    
+    if total_weight == 0:
+        return 0.0
+    
+    return weighted_progress / total_weight
+
+@app.route('/api/nodes/<int:node_id>/metadata', methods=['GET', 'PUT'])
+def node_metadata(node_id):
+    node = Node.query.get_or_404(node_id)
+    
+    if request.method == 'GET':
+        return jsonify({
+            'metadata': node.metadata,
+            'progress': node.progress
+        })
+    
+    if request.method == 'PUT':
+        data = request.get_json()
+        
+        if 'metadata' in data:
+            node.metadata = data['metadata']
+        
+        if 'progress' in data:
+            node.progress = data['progress']
+        
+        db.session.commit()
+        
+        return jsonify({'message': 'Metadata updated successfully'})
+
+@app.route('/api/nodes/<int:okr_id>/key_results', methods=['GET', 'PUT'])
+def okr_key_results(okr_id):
+    okr_node = Node.query.get_or_404(okr_id)
+    
+    if okr_node.node_type != 'okr':
+        return jsonify({'error': 'Node is not an OKR'}), 400
+    
+    if request.method == 'GET':
+        metadata = okr_node.metadata
+        key_results = metadata.get('key_results', [])
+        
+        all_nodes = Node.query.all()
+        task_nodes = {}
+        for node in all_nodes:
+            if node.node_type == 'task':
+                task_nodes[node.id] = {
+                    'id': node.id,
+                    'title': node.title,
+                    'is_completed': node.is_completed
+                }
+        
+        result = []
+        for kr in key_results:
+            kr_result = dict(kr)
+            kr_progress = kr.get('progress', 0.0)
+            
+            task_ids = kr.get('tasks', [])
+            if task_ids:
+                completed_count = 0
+                for task_id in task_ids:
+                    if task_id in task_nodes and task_nodes[task_id]['is_completed']:
+                        completed_count += 1
+                kr_progress = completed_count / len(task_ids) if task_ids else 0.0
+            elif kr.get('is_completed', False):
+                kr_progress = 1.0
+            
+            kr_result['calculated_progress'] = kr_progress
+            kr_result['task_details'] = [task_nodes.get(tid, {'id': tid, 'title': 'Unknown', 'is_completed': False}) for tid in task_ids]
+            result.append(kr_result)
+        
+        return jsonify({
+            'key_results': result,
+            'overall_progress': calculate_okr_overall_progress(okr_node)
+        })
+    
+    if request.method == 'PUT':
+        data = request.get_json()
+        
+        metadata = okr_node.metadata
+        metadata['key_results'] = data.get('key_results', [])
+        okr_node.metadata = metadata
+        
+        okr_node.progress = calculate_okr_overall_progress(okr_node)
+        
+        db.session.commit()
+        
+        return jsonify({'message': 'Key Results updated successfully'})
+
+@app.route('/api/nodes/<int:task_id>/update_progress', methods=['POST'])
+def update_task_progress(task_id):
+    task_node = Node.query.get_or_404(task_id)
+    
+    if task_node.node_type != 'task':
+        return jsonify({'error': 'Node is not a Task'}), 400
+    
+    data = request.get_json()
+    if 'is_completed' in data:
+        task_node.is_completed = data['is_completed']
+        db.session.commit()
+    
+    all_okrs = Node.query.filter_by(node_type='okr').all()
+    affected_okrs = []
+    
+    for okr in all_okrs:
+        metadata = okr.metadata
+        key_results = metadata.get('key_results', [])
+        updated = False
+        
+        for kr in key_results:
+            task_ids = kr.get('tasks', [])
+            if task_id in task_ids:
+                kr['progress'] = calculate_kr_progress(kr, Node.query.all())
+                updated = True
+        
+        if updated:
+            okr.metadata = metadata
+            okr.progress = calculate_okr_overall_progress(okr)
+            affected_okrs.append(okr.id)
+    
+    db.session.commit()
+    
+    return jsonify({
+        'message': 'Task progress updated',
+        'affected_okrs': affected_okrs
+    })
+
+@app.route('/dashboard')
+def dashboard():
+    return render_template('dashboard.html')
+
+@app.route('/api/dashboard/stats')
+def dashboard_stats():
+    all_nodes = Node.query.all()
+    
+    stats = {
+        'total_nodes': len(all_nodes),
+        'by_type': {
+            'note': 0,
+            'task': 0,
+            'okr': 0
+        },
+        'tasks': {
+            'total': 0,
+            'completed': 0,
+            'pending': 0
+        },
+        'okrs': {
+            'total': 0,
+            'avg_progress': 0.0
+        }
+    }
+    
+    total_okr_progress = 0.0
+    okr_count = 0
+    
+    for node in all_nodes:
+        if node.node_type in stats['by_type']:
+            stats['by_type'][node.node_type] += 1
+        
+        if node.node_type == 'task':
+            stats['tasks']['total'] += 1
+            if node.is_completed:
+                stats['tasks']['completed'] += 1
+            else:
+                stats['tasks']['pending'] += 1
+        
+        if node.node_type == 'okr':
+            stats['okrs']['total'] += 1
+            okr_progress = calculate_okr_overall_progress(node)
+            total_okr_progress += okr_progress
+            okr_count += 1
+    
+    if okr_count > 0:
+        stats['okrs']['avg_progress'] = total_okr_progress / okr_count
+    
+    if stats['tasks']['total'] > 0:
+        stats['tasks']['completion_rate'] = stats['tasks']['completed'] / stats['tasks']['total']
+    else:
+        stats['tasks']['completion_rate'] = 0.0
+    
+    return jsonify(stats)
+
+@app.route('/api/dashboard/tag_stats')
+def dashboard_tag_stats():
+    all_tags = Tag.query.all()
+    
+    tag_stats = []
+    for tag in all_tags:
+        task_count = 0
+        completed_count = 0
+        
+        for node in tag.nodes:
+            if node.node_type == 'task':
+                task_count += 1
+                if node.is_completed:
+                    completed_count += 1
+        
+        tag_stats.append({
+            'id': tag.id,
+            'name': tag.name,
+            'color': tag.color,
+            'task_count': task_count,
+            'completed_count': completed_count,
+            'completion_rate': completed_count / task_count if task_count > 0 else 0.0
+        })
+    
+    return jsonify(tag_stats)
+
+@app.route('/api/dashboard/recent_activities')
+def dashboard_recent_activities():
+    recent_nodes = Node.query.order_by(Node.updated_at.desc()).limit(10).all()
+    
+    activities = []
+    for node in recent_nodes:
+        activity_type = 'update'
+        if node.created_at == node.updated_at:
+            activity_type = 'create'
+        
+        activities.append({
+            'id': node.id,
+            'title': node.title,
+            'type': node.node_type,
+            'activity_type': activity_type,
+            'updated_at': node.updated_at.isoformat(),
+            'created_at': node.created_at.isoformat()
+        })
+    
+    return jsonify(activities)
