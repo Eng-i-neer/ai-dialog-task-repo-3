@@ -52,14 +52,14 @@ class Node(db.Model):
     )
     
     @property
-    def metadata(self):
+    def node_metadata(self):
         try:
             return json.loads(self.metadata_json or '{}')
         except:
             return {}
     
-    @metadata.setter
-    def metadata(self, value):
+    @node_metadata.setter
+    def node_metadata(self, value):
         self.metadata_json = json.dumps(value, ensure_ascii=False)
 
 def init_db():
@@ -337,7 +337,7 @@ def calculate_okr_overall_progress(okr_node):
     if okr_node.node_type != 'okr':
         return 0.0
     
-    metadata = okr_node.metadata
+    metadata = okr_node.node_metadata
     key_results = metadata.get('key_results', [])
     if not key_results:
         return 1.0 if okr_node.is_completed else 0.0
@@ -363,12 +363,12 @@ def calculate_okr_overall_progress(okr_node):
     return weighted_progress / total_weight
 
 @app.route('/api/nodes/<int:node_id>/metadata', methods=['GET', 'PUT'])
-def node_metadata(node_id):
+def get_node_metadata(node_id):
     node = Node.query.get_or_404(node_id)
     
     if request.method == 'GET':
         return jsonify({
-            'metadata': node.metadata,
+            'metadata': node.node_metadata,
             'progress': node.progress
         })
     
@@ -376,7 +376,7 @@ def node_metadata(node_id):
         data = request.get_json()
         
         if 'metadata' in data:
-            node.metadata = data['metadata']
+            node.node_metadata = data['metadata']
         
         if 'progress' in data:
             node.progress = data['progress']
@@ -393,7 +393,7 @@ def okr_key_results(okr_id):
         return jsonify({'error': 'Node is not an OKR'}), 400
     
     if request.method == 'GET':
-        metadata = okr_node.metadata
+        metadata = okr_node.node_metadata
         key_results = metadata.get('key_results', [])
         
         all_nodes = Node.query.all()
@@ -433,9 +433,9 @@ def okr_key_results(okr_id):
     if request.method == 'PUT':
         data = request.get_json()
         
-        metadata = okr_node.metadata
+        metadata = okr_node.node_metadata
         metadata['key_results'] = data.get('key_results', [])
-        okr_node.metadata = metadata
+        okr_node.node_metadata = metadata
         
         okr_node.progress = calculate_okr_overall_progress(okr_node)
         

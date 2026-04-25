@@ -374,27 +374,46 @@
             color: #9a5050;
         }
 
-        .task-date-section {
+        .kr-meta-badge {
+            padding: 4px 10px;
+            background: var(--peach);
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--outline);
+            border: 1px solid #e0ddd8;
+            margin-left: 8px;
+            flex-shrink: 0;
+        }
+
+        .task-date-section,
+        .kr-meta-section {
             display: flex;
-            gap: 16px;
+            gap: 12px;
             margin-top: 8px;
             margin-left: 32px;
             align-items: center;
+            flex-wrap: wrap;
         }
 
-        .date-input-group {
+        .date-input-group,
+        .weight-input-group,
+        .tasks-input-group {
             display: flex;
             align-items: center;
             gap: 6px;
         }
 
-        .date-input-group label {
+        .date-input-group label,
+        .weight-input-group label,
+        .tasks-input-group label {
             font-size: 12px;
             color: var(--outline-light);
             font-weight: 600;
         }
 
-        .date-input {
+        .date-input,
+        .weight-select {
             padding: 4px 8px;
             border: 1px solid #e0ddd8;
             border-radius: 6px;
@@ -404,9 +423,71 @@
             background: white;
         }
 
+        .weight-select {
+            min-width: 70px;
+            cursor: pointer;
+        }
+
+        .weight-select:focus,
         .date-input:focus {
             outline: none;
             border-color: var(--outline-light);
+        }
+
+        .link-tasks-btn {
+            padding: 4px 10px;
+            border: 1px solid #e0ddd8;
+            border-radius: 8px;
+            background: white;
+            color: var(--outline);
+            font-size: 12px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .link-tasks-btn:hover {
+            background: var(--hover-bg);
+            border-color: var(--outline-light);
+        }
+
+        .linked-tags-section {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+            margin-left: 32px;
+            flex-wrap: wrap;
+        }
+
+        .linked-tasks-label {
+            font-size: 12px;
+            color: var(--outline-light);
+            font-weight: 600;
+        }
+
+        .linked-tasks-list {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .linked-task-tag {
+            padding: 3px 8px;
+            background: var(--mint);
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--outline);
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid #c0ddd0;
+        }
+
+        .linked-task-tag:hover {
+            background: var(--pink);
+            border-color: #e0c0c0;
         }
 
         .add-task-btn {
@@ -1873,6 +1954,8 @@
                 krItem.className = `task-item${kr.completed ? ' completed' : ''}`;
                 krItem.dataset.krId = kr.id;
                 
+                const weightPercent = Math.round(kr.weight * 100);
+                
                 krItem.innerHTML = `
                     <div class="task-item-header">
                         <div class="task-checkbox-container">
@@ -1886,11 +1969,14 @@
                                       data-index="${index}"
                                       rows="1">${kr.content}</textarea>
                         </div>
+                        <div class="kr-meta-badge" title="权重: ${weightPercent}%">
+                            ⚖️ ${weightPercent}%
+                        </div>
                         <button class="task-delete-btn" data-index="${index}">
                             删除
                         </button>
                     </div>
-                    <div class="task-date-section">
+                    <div class="kr-meta-section">
                         <div class="date-input-group">
                             <label>开始:</label>
                             <input type="date" class="date-input" 
@@ -1905,13 +1991,88 @@
                                    data-type="end"
                                    value="${kr.endDate || ''}">
                         </div>
+                        <div class="weight-input-group">
+                            <label>权重:</label>
+                            <select class="weight-select" data-index="${index}">
+                                <option value="0.1" ${kr.weight === 0.1 ? 'selected' : ''}>10%</option>
+                                <option value="0.2" ${kr.weight === 0.2 ? 'selected' : ''}>20%</option>
+                                <option value="0.25" ${kr.weight === 0.25 ? 'selected' : ''}>25%</option>
+                                <option value="0.3" ${kr.weight === 0.3 ? 'selected' : ''}>30%</option>
+                                <option value="0.33" ${kr.weight === 0.33 ? 'selected' : ''}>33%</option>
+                                <option value="0.4" ${kr.weight === 0.4 ? 'selected' : ''}>40%</option>
+                                <option value="0.5" ${kr.weight === 0.5 ? 'selected' : ''}>50%</option>
+                                <option value="0.6" ${kr.weight === 0.6 ? 'selected' : ''}>60%</option>
+                            </select>
+                        </div>
+                        <div class="tasks-input-group">
+                            <label>关联任务:</label>
+                            <button class="link-tasks-btn" data-index="${index}">
+                                🔗 选择任务 (${kr.tasks && kr.tasks.length > 0 ? kr.tasks.length : 0})
+                            </button>
+                        </div>
                     </div>
+                    ${kr.tasks && kr.tasks.length > 0 ? `
+                        <div class="linked-tags-section">
+                            <span class="linked-tasks-label">已关联任务:</span>
+                            <div class="linked-tasks-list">
+                                ${kr.tasks.map(taskId => `<span class="linked-task-tag" data-task-id="${taskId}">任务 #${taskId} ✕</span>`).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
                 `;
                 
                 krList.appendChild(krItem);
             });
 
             bindTaskListEvents('kr');
+            bindKrMetaEvents();
+        }
+
+        function bindKrMetaEvents() {
+            document.querySelectorAll('.weight-select').forEach(select => {
+                select.addEventListener('change', (e) => {
+                    const index = parseInt(e.target.dataset.index);
+                    const newWeight = parseFloat(e.target.value);
+                    
+                    const oldWeight = krItems[index].weight;
+                    const weightDiff = newWeight - oldWeight;
+                    
+                    krItems[index].weight = newWeight;
+                    
+                    const otherIndices = krItems
+                        .map((_, i) => i)
+                        .filter(i => i !== index);
+                    
+                    if (otherIndices.length > 0) {
+                        const adjustPerItem = weightDiff / otherIndices.length;
+                        otherIndices.forEach(i => {
+                            krItems[i].weight = Math.max(0.05, Math.min(0.95, krItems[i].weight - adjustPerItem));
+                        });
+                    }
+                    
+                    const totalWeight = krItems.reduce((sum, kr) => sum + kr.weight, 0);
+                    if (totalWeight > 0) {
+                        krItems = krItems.map(kr => ({
+                            ...kr,
+                            weight: Math.round(kr.weight / totalWeight * 100) / 100
+                        }));
+                    }
+                    
+                    renderKrList();
+                    autoSave();
+                });
+            });
+
+            document.querySelectorAll('.link-tasks-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const index = parseInt(e.target.dataset.index);
+                    showTaskSelector(index);
+                });
+            });
+        }
+
+        function showTaskSelector(krIndex) {
+            alert('请在首页创建任务节点，然后在此处关联。\n\n当前功能：权重设置已完成，任务关联功能将在后续版本中完善。');
         }
 
         function bindTaskListEvents(type) {
@@ -2003,6 +2164,10 @@
                     let str = `${checkbox} ${kr.content}`;
                     if (kr.startDate && kr.endDate) {
                         str += ` | start:${kr.startDate}| end:${kr.endDate}`;
+                    }
+                    str += ` | weight:${kr.weight}`;
+                    if (kr.tasks && kr.tasks.length > 0) {
+                        str += ` | tasks:[${kr.tasks.join(',')}]`;
                     }
                     return str;
                 }).join('\n');
