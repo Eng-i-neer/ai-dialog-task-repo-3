@@ -1326,12 +1326,29 @@
                     let completed = false;
                     let startDate = null;
                     let endDate = null;
+                    let weight = 0.33;
+                    let tasks = [];
                     
                     const dateMatch = content.match(/\| start:([^|]+)\| end:([^\s]+)/);
                     if (dateMatch) {
                         startDate = dateMatch[1].trim();
                         endDate = dateMatch[2].trim();
                         content = content.substring(0, content.indexOf('| start:')).trim();
+                    }
+                    
+                    const weightMatch = content.match(/\| weight:([\d.]+)/);
+                    if (weightMatch) {
+                        weight = parseFloat(weightMatch[1]);
+                        content = content.substring(0, content.indexOf('| weight:')).trim();
+                    }
+                    
+                    const tasksMatch = content.match(/\| tasks:\[([^\]]*)\]/);
+                    if (tasksMatch) {
+                        const tasksStr = tasksMatch[1].trim();
+                        if (tasksStr) {
+                            tasks = tasksStr.split(',').map(t => parseInt(t.trim())).filter(t => !isNaN(t));
+                        }
+                        content = content.substring(0, content.indexOf('| tasks:')).trim();
                     }
                     
                     if (content.startsWith('1.') || content.startsWith('2.') || content.startsWith('3.') || 
@@ -1351,9 +1368,20 @@
                         content: content,
                         completed: completed,
                         startDate: startDate,
-                        endDate: endDate
+                        endDate: endDate,
+                        weight: weight,
+                        tasks: tasks,
+                        progress: 0
                     };
                 });
+            }
+            
+            const totalWeight = krs.reduce((sum, kr) => sum + kr.weight, 0);
+            if (totalWeight > 0 && totalWeight !== 1) {
+                krs = krs.map(kr => ({
+                    ...kr,
+                    weight: kr.weight / totalWeight
+                }));
             }
             
             return { objective, krs };
